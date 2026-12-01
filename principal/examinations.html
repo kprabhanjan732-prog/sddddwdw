@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Examination Management | Principal Portal</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 m-0">Examination Management & Results</h2>
+            <p class="text-sm text-slate-500 m-0">Schedule examinations, compare class & subject results & identify top/low performers</p>
+          </div>
+          <button type="button" onclick="window.print()" class="btn btn-outline btn-sm no-print"><i class="fa-solid fa-print"></i> Print Exam Summary</button>
+        </div>
+
+        <section class="grid-2-1">
+          <!-- Create Examination Schedule -->
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-calendar-plus text-blue-600"></i> Examination Schedules</h3>
+            </div>
+            <div class="table-responsive">
+              <table class="sms-table">
+                <thead><tr><th>Exam Name</th><th>Type</th><th>Date</th><th>Max Marks</th><th>Status</th><th>Action</th></tr></thead>
+                <tbody id="pe-exams-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="sms-card no-print">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-plus-circle text-purple-600"></i> Schedule New Examination</h3>
+            </div>
+            <div class="sms-card-body">
+              <form id="create-exam-form" class="space-y-3">
+                <div class="form-group">
+                  <label class="form-label">Examination Name</label>
+                  <input type="text" id="ce-name" class="form-control" placeholder="e.g. Unit Test 2" required>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="form-group">
+                    <label class="form-label">Type</label>
+                    <select id="ce-type" class="form-control">
+                      <option>Unit Test</option>
+                      <option>Midterm</option>
+                      <option>Pre-Board</option>
+                      <option>Final</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Max Marks</label>
+                    <input type="number" id="ce-max" class="form-control" value="100" required>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Examination Date</label>
+                  <input type="date" id="ce-date" class="form-control" value="2026-12-15" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-full"><i class="fa-solid fa-check"></i> Publish Exam Schedule</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- Class-Wise & Subject-Wise Comparison -->
+        <section class="grid-2">
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-chart-line text-blue-600"></i> Exam Cycle Comparison (School Avg)</h3>
+            </div>
+            <div class="sms-card-body"><div class="chart-box"><canvas id="pe-cycle-chart"></canvas></div></div>
+          </div>
+
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-trophy text-amber-500"></i> Top 10 Performers</h3>
+              <select id="pe-class-filter" class="form-control w-auto text-xs font-semibold"></select>
+            </div>
+            <div class="table-responsive">
+              <table class="sms-table">
+                <thead><tr><th>Rank</th><th>Student</th><th>Class</th><th>Score</th><th>Grade</th></tr></thead>
+                <tbody id="pe-top-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Low-Performing Students needing Principal Attention -->
+        <section class="sms-card border-rose-200">
+          <div class="sms-card-header bg-rose-50/70">
+            <h3 class="sms-card-title text-rose-900"><i class="fa-solid fa-triangle-exclamation text-rose-600"></i> Low-Performing Students (Slow Learners)</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table">
+              <thead><tr><th>Roll No</th><th>Student</th><th>Class</th><th>Overall %</th><th>Weak Subjects</th><th>Suggested Action</th></tr></thead>
+              <tbody id="pe-low-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'principal', activeNav: 'examinations', pageTitle: 'Examination Management' });
+      if (!session) return;
+
+      const clsFilter = document.getElementById('pe-class-filter');
+      const data = SMSStorage.getData();
+      clsFilter.innerHTML = '<option value="ALL">All Classes</option>' + data.classes.map((c) => `<option value="${c.id}">Class ${c.id}</option>`).join('');
+
+      function renderExamsTable() {
+        const fresh = SMSStorage.getData();
+        document.getElementById('pe-exams-tbody').innerHTML = fresh.exams.map((ex) => `
+          <tr>
+            <td class="font-bold text-slate-900">${SMSApp.escapeHtml(ex.name)}</td>
+            <td><span class="badge badge-purple">${SMSApp.escapeHtml(ex.type)}</span></td>
+            <td class="tabular-nums">${SMSApp.escapeHtml(ex.date)}</td>
+            <td class="tabular-nums">${ex.maxMarks}</td>
+            <td><span class="badge ${ex.status === 'Completed' ? 'badge-green' : 'badge-blue'}">${ex.status}</span></td>
+            <td>
+              <input type="date" class="form-control py-1 px-2 text-xs w-36 inline-block ex-date-edit" data-ex-id="${ex.id}" value="${ex.date}">
+            </td>
+          </tr>
+        `).join('');
+
+        document.querySelectorAll('.ex-date-edit').forEach((inp) => {
+          inp.addEventListener('change', () => {
+            const id = inp.getAttribute('data-ex-id');
+            SMSStorage.updateData((d) => {
+              const target = d.exams.find((e) => e.id === id);
+              if (target) target.date = inp.value;
+            });
+            SMSApp.toast('Examination date updated!', 'success');
+          });
+        });
+      }
+
+      function renderChartsAndLists() {
+        const completed = SMSExam.getCompletedExams();
+        const avgs = completed.map((ex) => SMSExam.getClassExamAnalytics('ALL', ex.id).average);
+        SMSApp.renderChart('pe-cycle-chart', {
+          type: 'line',
+          data: {
+            labels: completed.map((e) => e.name),
+            datasets: [{ label: 'School Average (%)', data: avgs, borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.15)', fill: true, tension: 0.35 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+        });
+
+        const top = SMSExam.getTopLeaderboard(10, null, clsFilter.value);
+        document.getElementById('pe-top-tbody').innerHTML = top.map((r) => `
+          <tr>
+            <td><span class="badge ${r.rank <= 3 ? 'badge-yellow' : 'badge-slate'}">#${r.rank}</span></td>
+            <td class="font-semibold">${SMSApp.escapeHtml(r.student.name)}</td>
+            <td><span class="badge badge-blue">${SMSApp.escapeHtml(r.student.classId)}</span></td>
+            <td class="tabular-nums font-bold">${r.percentage}%</td>
+            <td><span class="badge ${SMSExam.gradeBadgeClass(r.grade)}">${r.grade}</span></td>
+          </tr>
+        `).join('');
+
+        const low = SMSPerformance.getClassifiedStudents({ classId: clsFilter.value, category: 'slow' });
+        document.getElementById('pe-low-tbody').innerHTML = low.length
+          ? low.map((item) => `
+            <tr>
+              <td class="tabular-nums font-bold">${SMSApp.escapeHtml(item.student.rollNo)}</td>
+              <td class="font-semibold">${SMSApp.escapeHtml(item.student.name)}</td>
+              <td><span class="badge badge-slate">${SMSApp.escapeHtml(item.student.classId)}</span></td>
+              <td><span class="badge badge-red tabular-nums">${item.percentage}%</span></td>
+              <td class="text-xs">${SMSApp.escapeHtml(item.weakSubjects.join(', '))}</td>
+              <td class="text-xs text-slate-600">${SMSApp.escapeHtml(item.suggestion)}</td>
+            </tr>
+          `).join('')
+          : '<tr><td colspan="6" class="text-center py-6 text-emerald-700 font-semibold">No slow learners in this selection!</td></tr>';
+      }
+
+      document.getElementById('create-exam-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const res = SMSExam.createExam({
+          name: document.getElementById('ce-name').value.trim(),
+          type: document.getElementById('ce-type').value,
+          date: document.getElementById('ce-date').value,
+          maxMarks: Number(document.getElementById('ce-max').value)
+        });
+        if (res.ok) {
+          e.target.reset();
+          SMSApp.toast('Examination scheduled & notification sent!', 'success');
+          renderExamsTable();
+        } else {
+          SMSApp.toast(res.error, 'error');
+        }
+      });
+
+      clsFilter.addEventListener('change', renderChartsAndLists);
+      renderExamsTable();
+      renderChartsAndLists();
+    });
+  </script>
+</body>
+</html>

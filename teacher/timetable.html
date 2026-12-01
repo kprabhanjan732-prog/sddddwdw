@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Timetable | Bright Future International School</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 m-0">Teacher Weekly Timetable</h2>
+            <p class="text-sm text-slate-500 m-0" id="tt-tch-sub">Automatic live lecture & next-class detection</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2">
+            <select id="tch-view-select" class="form-control w-auto text-xs font-semibold py-1 px-2"></select>
+            <select id="sim-day" class="form-control w-auto text-xs py-1 px-2">
+              <option value="">Live Day</option>
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday</option>
+              <option value="Saturday">Saturday</option>
+              <option value="Sunday">Sunday</option>
+            </select>
+            <input type="time" id="sim-time" class="form-control w-auto text-xs py-1 px-2">
+            <button type="button" id="sim-reset" class="btn btn-soft-blue btn-xs">Live Now</button>
+          </div>
+        </div>
+
+        <div id="tch-live-card" class="live-lecture-card"></div>
+
+        <div class="sms-card">
+          <div class="sms-card-header">
+            <h3 class="sms-card-title"><i class="fa-solid fa-chalkboard-user text-blue-600"></i> Today's Schedule (<span id="tch-day-lbl">Today</span>)</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table">
+              <thead><tr><th>Timing</th><th>Class</th><th>Subject</th><th>Classroom</th><th>Status</th></tr></thead>
+              <tbody id="tch-day-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="sms-card">
+          <div class="sms-card-header">
+            <h3 class="sms-card-title"><i class="fa-solid fa-calendar-week text-purple-600"></i> Complete Weekly Teaching Schedule</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table" id="tch-weekly-grid"></table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'teacher', activeNav: 'timetable', pageTitle: 'Teacher Timetable' });
+      if (!session) return;
+
+      const data = SMSStorage.getData();
+      const viewSel = document.getElementById('tch-view-select');
+      viewSel.innerHTML = data.teachers.map((t) =>
+        `<option value="${t.id}" ${t.id === session.entityId ? 'selected' : ''}>${SMSApp.escapeHtml(t.name)} (${t.subject})</option>`
+      ).join('');
+
+      const simDay = document.getElementById('sim-day');
+      const simTime = document.getElementById('sim-time');
+
+      function render() {
+        const tid = viewSel.value;
+        const teacher = data.teachers.find((t) => t.id === tid) || data.teachers[0];
+        const status = SMSTimetable.getLiveTeacherStatus(tid, simDay.value || null, simTime.value || null);
+        document.getElementById('tt-tch-sub').textContent = teacher.name + ' • ' + teacher.subject + ' • Classes: ' + teacher.classes.join(', ');
+        document.getElementById('tch-day-lbl').textContent = status.effectiveNow.dayName + ' (' + SMSTimetable.formatTime12(status.effectiveNow.timeStr) + ')';
+
+        document.getElementById('tch-live-card').innerHTML = `
+          <div class="flex items-center gap-3.5">
+            <div class="w-11 h-11 rounded-2xl ${status.isSunday ? 'bg-slate-200 text-slate-600' : (status.isBreak ? 'bg-amber-100 text-amber-700' : 'bg-blue-600 text-white')} flex items-center justify-center text-lg">
+              <i class="fa-solid ${status.isSunday ? 'fa-calendar-xmark' : (status.isBreak ? 'fa-mug-hot' : 'fa-person-chalkboard')}"></i>
+            </div>
+            <div>
+              <div class="font-bold text-slate-900">${SMSApp.escapeHtml(status.headline)}</div>
+              <div class="text-xs sm:text-sm text-slate-600">${SMSApp.escapeHtml(status.subtext)}</div>
+            </div>
+          </div>
+          <span class="badge badge-purple">${SMSApp.escapeHtml(status.effectiveNow.dayName)}</span>
+        `;
+
+        const tbody = document.getElementById('tch-day-tbody');
+        if (status.isSunday) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-slate-500 font-semibold">No Classes Today — Sunday Holiday</td></tr>';
+        } else {
+          tbody.innerHTML = status.slots.map((slot) => {
+            const st = status.slotStates[slot.id];
+            const badge = st === 'current'
+              ? (slot.isBreak ? '<span class="badge badge-yellow">Break Time</span>' : '<span class="badge badge-green">Active Now</span>')
+              : (st === 'completed' ? '<span class="badge badge-slate">Completed</span>' : '<span class="badge badge-blue">Upcoming</span>');
+            return `
+              <tr class="${st === 'current' ? (slot.isBreak ? 'timetable-row-break' : 'timetable-row-active') : (slot.isBreak ? 'timetable-row-break' : '')}">
+                <td class="tabular-nums font-semibold">${SMSApp.escapeHtml(slot.timeLabel)}</td>
+                <td>${slot.isBreak ? '—' : `<span class="badge badge-blue">Class ${SMSApp.escapeHtml(slot.classId)}</span>`}</td>
+                <td class="font-semibold">${SMSApp.escapeHtml(slot.subject)}</td>
+                <td>${SMSApp.escapeHtml(slot.room)}</td>
+                <td>${badge}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // Weekly grid
+        const days = SMSStorage.DAYS;
+        let html = `<thead><tr><th>Time</th>${days.map((d) => `<th>${d}</th>`).join('')}</tr></thead><tbody>`;
+        SMSStorage.TIME_SLOTS.forEach((ts) => {
+          if (ts.isBreak) {
+            html += `<tr class="timetable-row-break"><td class="tabular-nums font-semibold">${ts.label}</td><td colspan="${days.length}" class="text-center font-bold text-xs uppercase">${ts.breakName}</td></tr>`;
+          } else {
+            html += `<tr><td class="tabular-nums font-semibold whitespace-nowrap">${ts.label}</td>`;
+            days.forEach((d) => {
+              const daySlots = SMSTimetable.getTeacherScheduleForDay(tid, d);
+              const found = daySlots.find((x) => x.startTime === ts.start && !x.isBreak);
+              if (found) {
+                html += `<td><span class="badge badge-blue mb-1">Class ${SMSApp.escapeHtml(found.classId)}</span><div class="text-xs font-bold text-slate-900">${SMSApp.escapeHtml(found.subject)}</div><div class="text-[11px] text-slate-500">${SMSApp.escapeHtml(found.room)}</div></td>`;
+              } else {
+                html += `<td class="text-xs text-slate-400">Prep / Free</td>`;
+              }
+            });
+            html += '</tr>';
+          }
+        });
+        html += '</tbody>';
+        document.getElementById('tch-weekly-grid').innerHTML = html;
+      }
+
+      viewSel.addEventListener('change', render);
+      simDay.addEventListener('change', render);
+      simTime.addEventListener('change', render);
+      document.getElementById('sim-reset').addEventListener('click', () => {
+        simDay.value = '';
+        simTime.value = '';
+        render();
+      });
+
+      render();
+    });
+  </script>
+</body>
+</html>

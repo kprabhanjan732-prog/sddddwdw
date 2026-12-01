@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Timetable | Bright Future International School</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 m-0">Smart Class Timetable</h2>
+            <p class="text-sm text-slate-500 m-0" id="tt-subtitle">Live lecture detection powered by system clock</p>
+          </div>
+          <!-- Optional Clock Simulator for Demo -->
+          <div class="flex flex-wrap items-center gap-2 bg-white border border-slate-200 rounded-xl px-3 py-2 shadow-xs">
+            <span class="text-xs font-semibold text-slate-500"><i class="fa-solid fa-clock-rotate-left mr-1"></i>Clock Mode:</span>
+            <select id="sim-day" class="form-control w-auto text-xs py-1 px-2">
+              <option value="">Live System Day</option>
+              <option value="Monday">Monday</option>
+              <option value="Tuesday">Tuesday</option>
+              <option value="Wednesday">Wednesday</option>
+              <option value="Thursday">Thursday</option>
+              <option value="Friday">Friday</option>
+              <option value="Saturday">Saturday</option>
+              <option value="Sunday">Sunday</option>
+            </select>
+            <input type="time" id="sim-time" class="form-control w-auto text-xs py-1 px-2">
+            <button type="button" id="sim-reset-btn" class="btn btn-soft-blue btn-xs">Live Now</button>
+          </div>
+        </div>
+
+        <div id="tt-live-status" class="live-lecture-card"></div>
+
+        <!-- Today's Timeline Table -->
+        <div class="sms-card">
+          <div class="sms-card-header">
+            <h3 class="sms-card-title"><i class="fa-solid fa-list-check text-blue-600"></i> Day Schedule (<span id="tt-active-day-label">Today</span>)</h3>
+            <span class="badge badge-blue" id="tt-class-badge">Class 12-A</span>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table">
+              <thead>
+                <tr>
+                  <th>Timing</th>
+                  <th>Subject</th>
+                  <th>Teacher</th>
+                  <th>Classroom</th>
+                  <th>Lecture Status</th>
+                </tr>
+              </thead>
+              <tbody id="tt-day-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Full Mon-Sat Weekly Grid -->
+        <div class="sms-card">
+          <div class="sms-card-header">
+            <h3 class="sms-card-title"><i class="fa-solid fa-table-cells text-purple-600"></i> Complete Weekly Timetable (Monday – Saturday)</h3>
+            <span class="text-xs text-slate-500">08:00 AM – 02:00 PM</span>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table" id="tt-weekly-table"></table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'student', activeNav: 'timetable', pageTitle: 'Smart Timetable' });
+      if (!session) return;
+
+      const data = SMSStorage.getData();
+      const student = data.students.find((s) => s.id === session.entityId) || data.students[0];
+      document.getElementById('tt-subtitle').textContent = student.name + ' • Class ' + student.classId + ' • Automatic Current & Next Lecture Highlighting';
+      document.getElementById('tt-class-badge').textContent = 'Class ' + student.classId;
+
+      const simDay = document.getElementById('sim-day');
+      const simTime = document.getElementById('sim-time');
+
+      function render() {
+        const status = SMSTimetable.getLiveClassStatus(student.classId, simDay.value || null, simTime.value || null);
+        document.getElementById('tt-active-day-label').textContent = status.effectiveNow.dayName + ' (' + SMSTimetable.formatTime12(status.effectiveNow.timeStr) + ')';
+
+        document.getElementById('tt-live-status').innerHTML = `
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl ${status.isSunday ? 'bg-slate-200 text-slate-600' : (status.isBreak ? 'bg-amber-100 text-amber-700' : 'bg-blue-600 text-white')} flex items-center justify-center text-xl">
+              <i class="fa-solid ${status.isSunday ? 'fa-calendar-xmark' : (status.isBreak ? 'fa-mug-hot' : 'fa-chalkboard')}"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                ${status.currentSlot && !status.isBreak ? '<span class="pulse-dot"></span>' : ''}
+                <span class="font-bold text-slate-900 text-base">${SMSApp.escapeHtml(status.headline)}</span>
+              </div>
+              <div class="text-xs sm:text-sm text-slate-600 mt-0.5">${SMSApp.escapeHtml(status.subtext)}</div>
+            </div>
+          </div>
+          <span class="badge badge-purple">${SMSApp.escapeHtml(status.effectiveNow.dayName)}</span>
+        `;
+
+        const tbody = document.getElementById('tt-day-tbody');
+        if (status.isSunday) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-slate-500 font-semibold">No Classes Today — Sunday Holiday</td></tr>';
+        } else {
+          tbody.innerHTML = status.slots.map((slot) => {
+            const st = status.slotStates[slot.id];
+            const badge = st === 'current'
+              ? (slot.isBreak ? '<span class="badge badge-yellow">Break Time</span>' : '<span class="badge badge-green">Currently Running</span>')
+              : (st === 'completed' ? '<span class="badge badge-slate">Completed</span>' : '<span class="badge badge-blue">Upcoming</span>');
+            return `
+              <tr class="${st === 'current' ? (slot.isBreak ? 'timetable-row-break font-semibold' : 'timetable-row-active font-semibold') : (slot.isBreak ? 'timetable-row-break' : '')}">
+                <td class="tabular-nums font-semibold">${SMSApp.escapeHtml(slot.timeLabel)}</td>
+                <td>${SMSApp.escapeHtml(slot.subject)}</td>
+                <td>${SMSApp.escapeHtml(slot.teacherName)}</td>
+                <td>${SMSApp.escapeHtml(slot.room)}</td>
+                <td>${badge}</td>
+              </tr>
+            `;
+          }).join('');
+        }
+
+        // Weekly Table
+        const days = SMSStorage.DAYS;
+        const timeSlots = SMSStorage.TIME_SLOTS;
+        let html = `<thead><tr><th>Time</th>${days.map((d) => `<th>${d}</th>`).join('')}</tr></thead><tbody>`;
+        timeSlots.forEach((ts) => {
+          if (ts.isBreak) {
+            html += `<tr class="timetable-row-break"><td class="tabular-nums font-semibold">${ts.label}</td><td colspan="${days.length}" class="text-center font-bold text-xs tracking-wide uppercase">${ts.breakName}</td></tr>`;
+          } else {
+            html += `<tr><td class="tabular-nums font-semibold whitespace-nowrap">${ts.label}</td>`;
+            days.forEach((d) => {
+              const daySlots = SMSTimetable.getClassScheduleForDay(student.classId, d);
+              const found = daySlots.find((x) => x.startTime === ts.start && !x.isBreak);
+              if (found) {
+                html += `<td><div class="font-bold text-xs text-slate-900">${SMSApp.escapeHtml(found.subject)}</div><div class="text-[11px] text-slate-500">${SMSApp.escapeHtml(found.teacherName)} • ${SMSApp.escapeHtml(found.room)}</div></td>`;
+              } else {
+                html += `<td class="text-slate-400 text-xs">—</td>`;
+              }
+            });
+            html += `</tr>`;
+          }
+        });
+        html += '</tbody>';
+        document.getElementById('tt-weekly-table').innerHTML = html;
+      }
+
+      simDay.addEventListener('change', render);
+      simTime.addEventListener('change', render);
+      document.getElementById('sim-reset-btn').addEventListener('click', () => {
+        simDay.value = '';
+        simTime.value = '';
+        render();
+      });
+
+      render();
+      setInterval(() => {
+        if (!simDay.value && !simTime.value) render();
+      }, 60000);
+    });
+  </script>
+</body>
+</html>

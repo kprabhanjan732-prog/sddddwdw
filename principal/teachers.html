@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Management | Principal Portal</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 m-0">Teacher & Faculty Management</h2>
+            <p class="text-sm text-slate-500 m-0">Manage faculty profiles, assign subjects & classes, and inspect weekly schedules</p>
+          </div>
+          <button type="button" id="add-teacher-btn" class="btn btn-primary btn-sm"><i class="fa-solid fa-user-plus"></i> Add New Teacher</button>
+        </div>
+
+        <section class="sms-card p-4">
+          <input type="search" id="pt-search" class="form-control max-w-md" placeholder="Search faculty by name or subject...">
+        </section>
+
+        <section class="sms-card">
+          <div class="sms-card-header">
+            <h3 class="sms-card-title"><i class="fa-solid fa-chalkboard-user text-purple-600"></i> Faculty Directory</h3>
+            <span class="badge badge-purple" id="pt-count">0 Teachers</span>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table">
+              <thead>
+                <tr>
+                  <th>Faculty Name</th>
+                  <th>Primary & Assigned Subjects</th>
+                  <th>Assigned Classes</th>
+                  <th>Contact</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="pt-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Teacher Modal -->
+  <div id="tch-crud-modal" class="sms-modal-backdrop">
+    <div class="sms-modal">
+      <div class="sms-card-header">
+        <h3 class="sms-card-title" id="tch-modal-title">Add Teacher</h3>
+        <button type="button" id="tch-modal-close" class="btn btn-outline btn-xs"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="sms-card-body">
+        <form id="tch-crud-form" class="space-y-3">
+          <input type="hidden" id="t-id">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="form-group">
+              <label class="form-label">Teacher Name</label>
+              <input type="text" id="t-name" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Primary Subject</label>
+              <input type="text" id="t-subj" class="form-control" required>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="form-group">
+              <label class="form-label">Qualification</label>
+              <input type="text" id="t-qual" class="form-control" placeholder="e.g. M.Sc., B.Ed." required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Experience</label>
+              <input type="text" id="t-exp" class="form-control" placeholder="e.g. 8 Years" required>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" id="t-email" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone</label>
+              <input type="text" id="t-phone" class="form-control" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Assign Classes</label>
+            <div id="t-classes-checks" class="flex flex-wrap gap-3 p-2.5 bg-slate-50 rounded-xl border border-slate-200"></div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="tch-modal-cancel" class="btn btn-outline btn-sm">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-check"></i> Save Teacher</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Teacher Schedule Modal -->
+  <div id="tch-sched-modal" class="sms-modal-backdrop">
+    <div class="sms-modal sms-modal-lg">
+      <div class="sms-card-header">
+        <h3 class="sms-card-title" id="ts-title">Teacher Schedule</h3>
+        <button type="button" id="ts-close" class="btn btn-outline btn-xs"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="sms-card-body">
+        <div class="table-responsive"><table class="sms-table" id="ts-table"></table></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'principal', activeNav: 'teachers', pageTitle: 'Teacher Management' });
+      if (!session) return;
+
+      const searchEl = document.getElementById('pt-search');
+      const crudModal = document.getElementById('tch-crud-modal');
+      const schedModal = document.getElementById('tch-sched-modal');
+
+      function renderTeachers() {
+        const data = SMSStorage.getData();
+        const q = searchEl.value.trim().toLowerCase();
+        const list = data.teachers.filter((t) => !q || t.name.toLowerCase().includes(q) || t.subject.toLowerCase().includes(q));
+        document.getElementById('pt-count').textContent = list.length + ' Teachers';
+
+        document.getElementById('pt-tbody').innerHTML = list.map((t) => `
+          <tr>
+            <td>
+              <div class="flex items-center gap-2.5">
+                ${SMSApp.avatarHtml(t.name)}
+                <div>
+                  <div class="font-semibold text-slate-900">${SMSApp.escapeHtml(t.name)}</div>
+                  <div class="text-xs text-slate-500">${SMSApp.escapeHtml(t.qualification)} • ${SMSApp.escapeHtml(t.experience)}</div>
+                </div>
+              </div>
+            </td>
+            <td><span class="badge badge-purple">${SMSApp.escapeHtml(t.subject)}</span></td>
+            <td>${(t.classes || []).map((c) => `<span class="badge badge-blue mr-1 mb-1">${SMSApp.escapeHtml(c)}</span>`).join('')}</td>
+            <td>
+              <div class="text-xs">${SMSApp.escapeHtml(t.email)}</div>
+              <div class="text-[11px] text-slate-500 tabular-nums">${SMSApp.escapeHtml(t.phone)}</div>
+            </td>
+            <td>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" class="btn btn-outline btn-xs" data-sched="${t.id}"><i class="fa-regular fa-clock"></i> Schedule</button>
+                <button type="button" class="btn btn-soft-blue btn-xs" data-edit="${t.id}"><i class="fa-solid fa-pen"></i></button>
+                <button type="button" class="btn btn-outline btn-xs text-rose-600 border-rose-200" data-del="${t.id}"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+        document.querySelectorAll('[data-sched]').forEach((btn) => btn.addEventListener('click', () => openSchedule(btn.getAttribute('data-sched'))));
+        document.querySelectorAll('[data-edit]').forEach((btn) => btn.addEventListener('click', () => openCrud(btn.getAttribute('data-edit'))));
+        document.querySelectorAll('[data-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del');
+            SMSStorage.updateData((d) => { d.teachers = d.teachers.filter((x) => x.id !== id); });
+            SMSApp.toast('Teacher removed.', 'info');
+            renderTeachers();
+          });
+        });
+      }
+
+      function openCrud(tid = null) {
+        const data = SMSStorage.getData();
+        const form = document.getElementById('tch-crud-form');
+        form.reset();
+        const checksEl = document.getElementById('t-classes-checks');
+        const teacher = tid ? data.teachers.find((t) => t.id === tid) : null;
+        const assigned = teacher ? (teacher.classes || []) : ['12-A'];
+
+        checksEl.innerHTML = data.classes.map((c) => `
+          <label class="inline-flex items-center gap-1.5 text-xs font-semibold cursor-pointer">
+            <input type="checkbox" class="t-class-chk" value="${c.id}" ${assigned.includes(c.id) ? 'checked' : ''}> Class ${c.id}
+          </label>
+        `).join('');
+
+        if (teacher) {
+          document.getElementById('tch-modal-title').textContent = 'Edit Teacher Details';
+          document.getElementById('t-id').value = teacher.id;
+          document.getElementById('t-name').value = teacher.name;
+          document.getElementById('t-subj').value = teacher.subject;
+          document.getElementById('t-qual').value = teacher.qualification;
+          document.getElementById('t-exp').value = teacher.experience;
+          document.getElementById('t-email').value = teacher.email;
+          document.getElementById('t-phone').value = teacher.phone;
+        } else {
+          document.getElementById('tch-modal-title').textContent = 'Add New Teacher';
+          document.getElementById('t-id').value = '';
+        }
+        crudModal.classList.add('open');
+      }
+
+      function openSchedule(tid) {
+        const data = SMSStorage.getData();
+        const teacher = data.teachers.find((t) => t.id === tid);
+        document.getElementById('ts-title').innerHTML = `<i class="fa-regular fa-clock text-blue-600"></i> Weekly Schedule — ${SMSApp.escapeHtml(teacher ? teacher.name : '')}`;
+        const days = SMSStorage.DAYS;
+        let html = `<thead><tr><th>Time</th>${days.map((d) => `<th>${d}</th>`).join('')}</tr></thead><tbody>`;
+        SMSStorage.TIME_SLOTS.forEach((ts) => {
+          if (ts.isBreak) {
+            html += `<tr class="timetable-row-break"><td class="tabular-nums font-semibold">${ts.label}</td><td colspan="${days.length}" class="text-center text-xs font-bold">${ts.breakName}</td></tr>`;
+          } else {
+            html += `<tr><td class="tabular-nums font-semibold whitespace-nowrap">${ts.label}</td>`;
+            days.forEach((d) => {
+              const found = SMSTimetable.getTeacherScheduleForDay(tid, d).find((x) => x.startTime === ts.start && !x.isBreak);
+              html += found
+                ? `<td><span class="badge badge-blue">Class ${found.classId}</span><div class="text-xs font-bold mt-1">${SMSApp.escapeHtml(found.subject)}</div><div class="text-[11px] text-slate-500">${SMSApp.escapeHtml(found.room)}</div></td>`
+                : `<td class="text-xs text-slate-400">Free</td>`;
+            });
+            html += '</tr>';
+          }
+        });
+        html += '</tbody>';
+        document.getElementById('ts-table').innerHTML = html;
+        schedModal.classList.add('open');
+      }
+
+      const closeCrud = () => crudModal.classList.remove('open');
+      document.getElementById('add-teacher-btn').addEventListener('click', () => openCrud(null));
+      document.getElementById('tch-modal-close').addEventListener('click', closeCrud);
+      document.getElementById('tch-modal-cancel').addEventListener('click', closeCrud);
+      document.getElementById('ts-close').addEventListener('click', () => schedModal.classList.remove('open'));
+
+      document.getElementById('tch-crud-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const tid = document.getElementById('t-id').value;
+        const classes = Array.from(document.querySelectorAll('.t-class-chk:checked')).map((c) => c.value);
+        const subj = document.getElementById('t-subj').value.trim();
+        const payload = {
+          name: document.getElementById('t-name').value.trim(),
+          subject: subj,
+          subjects: [subj],
+          classes,
+          qualification: document.getElementById('t-qual').value.trim(),
+          experience: document.getElementById('t-exp').value.trim(),
+          email: document.getElementById('t-email').value.trim(),
+          phone: document.getElementById('t-phone').value.trim()
+        };
+        SMSStorage.updateData((d) => {
+          if (tid) {
+            const idx = d.teachers.findIndex((t) => t.id === tid);
+            if (idx !== -1) d.teachers[idx] = { ...d.teachers[idx], ...payload };
+          } else {
+            d.teachers.push({ id: 'T-' + Date.now(), ...payload });
+          }
+        });
+        closeCrud();
+        SMSApp.toast(tid ? 'Teacher details updated!' : 'New teacher added!', 'success');
+        renderTeachers();
+      });
+
+      searchEl.addEventListener('input', renderTeachers);
+      renderTeachers();
+    });
+  </script>
+</body>
+</html>

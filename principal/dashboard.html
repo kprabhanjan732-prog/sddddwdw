@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Principal Dashboard | Bright Future International School</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <section class="welcome-banner">
+          <div class="flex items-center gap-4 z-10">
+            <div id="prin-avatar"></div>
+            <div>
+              <span class="badge bg-white/15 text-blue-100 border border-white/20 mb-1">Principal & School Administrator</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold m-0">Welcome, Dr. Arvind Malhotra</h2>
+              <p class="text-xs sm:text-sm text-blue-100/90 mt-1 mb-0">Bright Future International School • Executive Control Center</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap gap-2 z-10">
+            <a href="timetable.html" class="btn bg-white text-slate-900 btn-sm font-bold"><i class="fa-solid fa-table-cells text-blue-600"></i> Timetable Builder</a>
+            <a href="analytics.html" class="btn bg-white/15 text-white border border-white/25 btn-sm"><i class="fa-solid fa-chart-column"></i> School Analytics</a>
+          </div>
+        </section>
+
+        <!-- KPIs -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div>
+              <div class="text-xs font-semibold text-slate-500">Total Students</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums" id="p-kpi-students">0</div>
+              <div class="text-xs text-slate-500 mt-1"><a href="students.html" class="text-blue-600 font-semibold hover:underline">Manage students →</a></div>
+            </div>
+            <div class="kpi-icon kpi-blue"><i class="fa-solid fa-user-graduate"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="text-xs font-semibold text-slate-500">Total Teachers</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums" id="p-kpi-teachers">0</div>
+              <div class="text-xs text-slate-500 mt-1"><a href="teachers.html" class="text-blue-600 font-semibold hover:underline">Manage faculty →</a></div>
+            </div>
+            <div class="kpi-icon kpi-purple"><i class="fa-solid fa-chalkboard-user"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="text-xs font-semibold text-slate-500">Classes & Sections</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums" id="p-kpi-classes">0</div>
+              <div class="text-xs text-slate-500 mt-1" id="p-kpi-conflicts">0 Timetable Conflicts</div>
+            </div>
+            <div class="kpi-icon kpi-amber"><i class="fa-solid fa-school"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="text-xs font-semibold text-slate-500">School Attendance</div>
+              <div class="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums" id="p-kpi-att">0%</div>
+              <div class="text-xs text-rose-600 font-semibold mt-1" id="p-kpi-below75">0 students &lt;75%</div>
+            </div>
+            <div class="kpi-icon kpi-green"><i class="fa-solid fa-calendar-check"></i></div>
+          </div>
+        </section>
+
+        <!-- Charts Row -->
+        <section class="grid-2">
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-chart-column text-blue-600"></i> Class-Wise Academic Performance</h3>
+              <a href="analytics.html" class="text-xs font-semibold text-blue-600 hover:underline">Full Analytics</a>
+            </div>
+            <div class="sms-card-body"><div class="chart-box"><canvas id="p-class-perf-chart"></canvas></div></div>
+          </div>
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-brain text-purple-600"></i> School Learning Categories</h3>
+              <span class="badge badge-purple" id="p-avg-score-badge">Avg: 0%</span>
+            </div>
+            <div class="sms-card-body"><div class="chart-box"><canvas id="p-learner-chart"></canvas></div></div>
+          </div>
+        </section>
+
+        <!-- Upcoming Exams, Activities & Pending Tasks -->
+        <section class="grid-3">
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-file-pen text-blue-600"></i> Upcoming Examinations</h3>
+              <a href="examinations.html" class="btn btn-outline btn-xs">Manage</a>
+            </div>
+            <div class="sms-card-body space-y-3" id="p-upcoming-exams"></div>
+          </div>
+
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-bolt text-amber-500"></i> Recent Activities</h3>
+            </div>
+            <div class="sms-card-body space-y-3" id="p-activities-list"></div>
+          </div>
+
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-list-check text-emerald-600"></i> Pending Admin Tasks</h3>
+            </div>
+            <div class="sms-card-body space-y-2.5" id="p-tasks-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'principal', activeNav: 'dashboard', pageTitle: 'Principal Dashboard' });
+      if (!session) return;
+
+      document.getElementById('prin-avatar').innerHTML = SMSApp.avatarHtml('Dr. Arvind Malhotra', 'avatar-lg');
+      const data = SMSStorage.getData();
+
+      document.getElementById('p-kpi-students').textContent = data.students.length;
+      document.getElementById('p-kpi-teachers').textContent = data.teachers.length;
+      document.getElementById('p-kpi-classes').textContent = data.classes.length;
+
+      const conflicts = SMSTimetable.validateAllConflicts();
+      document.getElementById('p-kpi-conflicts').textContent = conflicts.length + ' Timetable Conflicts';
+
+      document.getElementById('p-kpi-att').textContent = SMSAttendance.getSchoolAttendancePercentage() + '%';
+      const below75 = SMSAttendance.getStudentsBelowThreshold();
+      document.getElementById('p-kpi-below75').textContent = below75.length + ' students below 75%';
+
+      // Class-wise Academic Performance Chart
+      const latestExam = SMSExam.getLatestCompletedExam();
+      const exId = latestExam ? latestExam.id : 'EX3';
+      const classAverages = data.classes.map((c) => ({
+        id: c.id,
+        avg: SMSExam.getClassExamAnalytics(c.id, exId).average
+      }));
+      SMSApp.renderChart('p-class-perf-chart', {
+        type: 'bar',
+        data: {
+          labels: classAverages.map((c) => 'Class ' + c.id),
+          datasets: [{
+            label: (latestExam ? latestExam.name : 'Exam') + ' Avg %',
+            data: classAverages.map((c) => c.avg),
+            backgroundColor: '#2563eb',
+            borderRadius: 8
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+      });
+
+      const schoolPerf = SMSPerformance.getClassifiedStudents({ classId: 'ALL', examId: exId });
+      const counts = SMSPerformance.getCategoryCounts(schoolPerf);
+      const overallAvg = schoolPerf.length ? Math.round((schoolPerf.reduce((a, b) => a + b.percentage, 0) / schoolPerf.length) * 10) / 10 : 0;
+      document.getElementById('p-avg-score-badge').textContent = 'School Avg: ' + overallAvg + '%';
+
+      SMSApp.renderChart('p-learner-chart', {
+        type: 'doughnut',
+        data: {
+          labels: ['Fast Learners', 'Medium Learners', 'Slow Learners'],
+          datasets: [{ data: [counts.fast, counts.medium, counts.slow], backgroundColor: ['#10b981', '#3b82f6', '#ef4444'] }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      const upcoming = (data.exams || []).filter((e) => e.status === 'Upcoming');
+      document.getElementById('p-upcoming-exams').innerHTML = upcoming.length
+        ? upcoming.map((ex) => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+            <div><div class="font-bold text-sm text-slate-900">${SMSApp.escapeHtml(ex.name)}</div><div class="text-xs text-slate-500">${SMSApp.escapeHtml(ex.type)}</div></div>
+            <span class="badge badge-blue tabular-nums">${SMSApp.escapeHtml(ex.date)}</span>
+          </div>
+        `).join('')
+        : '<div class="text-sm text-slate-500">No upcoming examinations.</div>';
+
+      document.getElementById('p-activities-list').innerHTML = (data.activities || []).slice(0, 5).map((act) => `
+        <div class="flex items-start gap-3 text-xs border-b border-slate-100 pb-2.5 last:border-0">
+          <div class="w-7 h-7 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center flex-shrink-0"><i class="fa-solid ${act.icon || 'fa-bolt'}"></i></div>
+          <div>
+            <div class="text-slate-800 font-medium">${SMSApp.escapeHtml(act.text)}</div>
+            <div class="text-slate-400 mt-0.5">${SMSApp.escapeHtml(act.time)}</div>
+          </div>
+        </div>
+      `).join('');
+
+      function renderTasks() {
+        const fresh = SMSStorage.getData();
+        const list = document.getElementById('p-tasks-list');
+        list.innerHTML = (fresh.principalTasks || []).map((t) => `
+          <label class="flex items-start gap-2.5 p-2.5 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
+            <input type="checkbox" class="mt-1 rounded text-blue-600" data-task-id="${t.id}" ${t.done ? 'checked' : ''}>
+            <div class="flex-1">
+              <div class="text-xs font-semibold ${t.done ? 'line-through text-slate-400' : 'text-slate-900'}">${SMSApp.escapeHtml(t.title)}</div>
+              <div class="text-[11px] text-slate-400">Due: ${SMSApp.escapeHtml(t.due)}</div>
+            </div>
+          </label>
+        `).join('');
+
+        list.querySelectorAll('[data-task-id]').forEach((chk) => {
+          chk.addEventListener('change', () => {
+            const tid = chk.getAttribute('data-task-id');
+            SMSStorage.updateData((d) => {
+              const target = (d.principalTasks || []).find((x) => x.id === tid);
+              if (target) target.done = chk.checked;
+            });
+            renderTasks();
+          });
+        });
+      }
+      renderTasks();
+    });
+  </script>
+</body>
+</html>

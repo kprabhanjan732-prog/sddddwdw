@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homework & Academic Calendar | Bright Future International School</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 m-0">Homework & Academic Calendar</h2>
+            <p class="text-sm text-slate-500 m-0" id="hw-subtitle">Track assignments, submission status & upcoming school events</p>
+          </div>
+        </div>
+
+        <section class="grid-2">
+          <!-- Homework List -->
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-book-open text-blue-600"></i> Assigned Homework</h3>
+              <span class="badge badge-blue" id="hw-pending-badge">0 Pending</span>
+            </div>
+            <div class="sms-card-body space-y-3" id="hw-list"></div>
+          </div>
+
+          <!-- Academic Calendar -->
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-regular fa-calendar-days text-purple-600"></i> School Academic Calendar</h3>
+              <select id="cal-filter" class="form-control w-auto text-xs font-semibold">
+                <option value="ALL">All Events</option>
+                <option value="exam">Examinations</option>
+                <option value="holiday">Holidays</option>
+                <option value="event">Meetings & Events</option>
+                <option value="activity">Activities</option>
+              </select>
+            </div>
+            <div class="sms-card-body space-y-3" id="cal-events-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'student', activeNav: 'homework', pageTitle: 'Homework & Academic Calendar' });
+      if (!session) return;
+
+      function renderHomework() {
+        const data = SMSStorage.getData();
+        const student = data.students.find((s) => s.id === session.entityId) || data.students[0];
+        document.getElementById('hw-subtitle').textContent = student.name + ' • Class ' + student.classId + ' Assignments & School Calendar';
+
+        const list = (data.homework || []).filter((h) => h.classId === student.classId);
+        const pendingCount = list.filter((h) => !(h.submissions || []).includes(student.id)).length;
+        document.getElementById('hw-pending-badge').textContent = pendingCount + ' Pending';
+
+        const el = document.getElementById('hw-list');
+        if (!list.length) {
+          el.innerHTML = '<div class="text-sm text-slate-500 py-4 text-center">No homework assigned for Class ' + SMSApp.escapeHtml(student.classId) + ' yet.</div>';
+          return;
+        }
+
+        el.innerHTML = list.map((h) => {
+          const submitted = (h.submissions || []).includes(student.id);
+          return `
+            <div class="p-4 rounded-2xl border ${submitted ? 'border-emerald-200 bg-emerald-50/40' : 'border-slate-200 bg-white'} space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <span class="badge badge-purple mb-1">${SMSApp.escapeHtml(h.subject)}</span>
+                  <h4 class="font-bold text-sm text-slate-900 m-0">${SMSApp.escapeHtml(h.title)}</h4>
+                </div>
+                <span class="badge ${submitted ? 'badge-green' : 'badge-yellow'}">${submitted ? 'Submitted' : 'Pending'}</span>
+              </div>
+              <p class="text-xs text-slate-600 m-0">${SMSApp.escapeHtml(h.description)}</p>
+              <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+                <span class="text-slate-500">Faculty: <strong>${SMSApp.escapeHtml(SMSTimetable.getTeacherName(h.teacherId))}</strong> • Due: <strong class="tabular-nums">${SMSApp.escapeHtml(h.dueDate)}</strong> (${h.maxMarks} Marks)</span>
+                <button type="button" data-toggle-hw="${h.id}" class="btn btn-xs ${submitted ? 'btn-outline' : 'btn-success'}">
+                  <i class="fa-solid ${submitted ? 'fa-rotate-left' : 'fa-check'}"></i> ${submitted ? 'Undo Submit' : 'Mark Submitted'}
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        el.querySelectorAll('[data-toggle-hw]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const hwId = btn.getAttribute('data-toggle-hw');
+            SMSStorage.updateData((d) => {
+              const item = (d.homework || []).find((x) => x.id === hwId);
+              if (!item) return;
+              item.submissions = item.submissions || [];
+              if (item.submissions.includes(student.id)) {
+                item.submissions = item.submissions.filter((id) => id !== student.id);
+              } else {
+                item.submissions.push(student.id);
+              }
+            });
+            SMSApp.toast('Homework submission status updated.', 'success');
+            renderHomework();
+          });
+        });
+      }
+
+      const calFilter = document.getElementById('cal-filter');
+      function renderCalendarEvents() {
+        const data = SMSStorage.getData();
+        const type = calFilter.value;
+        const events = (data.calendarEvents || [])
+          .filter((e) => type === 'ALL' || e.type === type)
+          .sort((a, b) => a.date.localeCompare(b.date));
+        const badgeMap = { exam: 'badge-blue', holiday: 'badge-yellow', event: 'badge-purple', activity: 'badge-green' };
+
+        document.getElementById('cal-events-list').innerHTML = events.map((ev) => `
+          <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-start justify-between gap-3">
+            <div>
+              <div class="font-bold text-sm text-slate-900">${SMSApp.escapeHtml(ev.title)}</div>
+              <div class="text-xs text-slate-600 mt-0.5">${SMSApp.escapeHtml(ev.description)}</div>
+            </div>
+            <div class="text-right flex-shrink-0">
+              <span class="badge ${badgeMap[ev.type] || 'badge-slate'} capitalize">${SMSApp.escapeHtml(ev.type)}</span>
+              <div class="text-xs font-semibold text-slate-500 mt-1 tabular-nums">${SMSApp.escapeHtml(ev.date)}</div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      calFilter.addEventListener('change', renderCalendarEvents);
+      renderHomework();
+      renderCalendarEvents();
+    });
+  </script>
+</body>
+</html>

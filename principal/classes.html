@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Class & Section Management | Principal Portal</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 m-0">Class & Section Management</h2>
+            <p class="text-sm text-slate-500 m-0">Create classes, assign class teachers, view student rosters & class academic performance</p>
+          </div>
+          <button type="button" id="add-class-btn" class="btn btn-primary btn-sm"><i class="fa-solid fa-plus"></i> Create Class / Section</button>
+        </div>
+
+        <section class="grid-3" id="classes-grid"></section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Create Class Modal -->
+  <div id="cls-modal" class="sms-modal-backdrop">
+    <div class="sms-modal">
+      <div class="sms-card-header">
+        <h3 class="sms-card-title">Create New Class & Section</h3>
+        <button type="button" id="cls-close" class="btn btn-outline btn-xs"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="sms-card-body">
+        <form id="cls-form" class="space-y-3">
+          <div class="grid grid-cols-2 gap-3">
+            <div class="form-group">
+              <label class="form-label">Grade / Class</label>
+              <input type="text" id="c-grade" class="form-control" placeholder="e.g. 9" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Section</label>
+              <input type="text" id="c-sec" class="form-control" placeholder="e.g. A" required>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3">
+            <div class="form-group">
+              <label class="form-label">Stream</label>
+              <input type="text" id="c-stream" class="form-control" value="Secondary General" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Home Room</label>
+              <input type="text" id="c-room" class="form-control" placeholder="e.g. Room 107" required>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Assign Class Teacher</label>
+            <select id="c-teacher" class="form-control"></select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Subjects (comma-separated)</label>
+            <input type="text" id="c-subjects" class="form-control" value="English, Mathematics, Science, Social Studies, Hindi" required>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="cls-cancel" class="btn btn-outline btn-sm">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm">Create Class</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Class Students & Performance Modal -->
+  <div id="cls-detail-modal" class="sms-modal-backdrop">
+    <div class="sms-modal sms-modal-lg">
+      <div class="sms-card-header">
+        <h3 class="sms-card-title" id="cd-title">Class Roster</h3>
+        <button type="button" id="cd-close" class="btn btn-outline btn-xs"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="sms-card-body space-y-4" id="cd-body"></div>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'principal', activeNav: 'classes', pageTitle: 'Classes & Sections' });
+      if (!session) return;
+
+      const modal = document.getElementById('cls-modal');
+      const detailModal = document.getElementById('cls-detail-modal');
+
+      function renderClasses() {
+        const data = SMSStorage.getData();
+        const latestExam = SMSExam.getLatestCompletedExam();
+        const exId = latestExam ? latestExam.id : 'EX3';
+
+        document.getElementById('classes-grid').innerHTML = data.classes.map((cls) => {
+          const students = data.students.filter((s) => s.classId === cls.id);
+          const perf = SMSExam.getClassExamAnalytics(cls.id, exId);
+          const attSummary = SMSAttendance.getClassAttendanceSummary().find((a) => a.classId === cls.id);
+          const teacherOptions = data.teachers.map((t) => `<option value="${t.id}" ${t.id === cls.classTeacherId ? 'selected' : ''}>${SMSApp.escapeHtml(t.name)}</option>`).join('');
+
+          return `
+            <div class="sms-card p-5 space-y-4">
+              <div class="flex items-start justify-between">
+                <div>
+                  <span class="badge badge-purple mb-1">${SMSApp.escapeHtml(cls.stream || 'General')}</span>
+                  <h3 class="text-lg font-extrabold text-slate-900 m-0">Class ${SMSApp.escapeHtml(cls.id)}</h3>
+                  <div class="text-xs text-slate-500">${SMSApp.escapeHtml(cls.room)} • ${students.length} Students</div>
+                </div>
+                <span class="badge badge-blue tabular-nums">Avg ${perf.average}%</span>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-xs">
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                  <div class="text-slate-500">Attendance</div>
+                  <div class="font-bold text-slate-900 mt-0.5 tabular-nums">${attSummary ? attSummary.avgAttendance : 0}%</div>
+                </div>
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-100">
+                  <div class="text-slate-500">Pass Rate</div>
+                  <div class="font-bold text-emerald-700 mt-0.5 tabular-nums">${perf.passRate}%</div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label text-xs">Class Teacher</label>
+                <select class="form-control text-xs py-1.5 assign-ct-sel" data-cls-id="${cls.id}">${teacherOptions}</select>
+              </div>
+
+              <div class="flex flex-wrap gap-1">
+                ${(cls.subjects || []).map((s) => `<span class="text-[11px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full font-semibold">${SMSApp.escapeHtml(s)}</span>`).join('')}
+              </div>
+
+              <button type="button" class="btn btn-soft-blue btn-sm w-full" data-view-cls="${cls.id}">
+                <i class="fa-solid fa-users"></i> View Students & Performance
+              </button>
+            </div>
+          `;
+        }).join('');
+
+        document.querySelectorAll('.assign-ct-sel').forEach((sel) => {
+          sel.addEventListener('change', () => {
+            const cid = sel.getAttribute('data-cls-id');
+            SMSStorage.updateData((d) => {
+              const target = d.classes.find((c) => c.id === cid);
+              if (target) target.classTeacherId = sel.value;
+            });
+            SMSApp.toast('Class teacher updated for Class ' + cid, 'success');
+          });
+        });
+
+        document.querySelectorAll('[data-view-cls]').forEach((btn) => {
+          btn.addEventListener('click', () => openClassDetail(btn.getAttribute('data-view-cls')));
+        });
+      }
+
+      function openClassDetail(classId) {
+        const classified = SMSPerformance.getClassifiedStudents({ classId });
+        document.getElementById('cd-title').innerHTML = `<i class="fa-solid fa-school text-blue-600"></i> Class ${SMSApp.escapeHtml(classId)} — Student List & Performance`;
+        document.getElementById('cd-body').innerHTML = classified.length
+          ? `<div class="table-responsive"><table class="sms-table">
+              <thead><tr><th>Roll No</th><th>Student</th><th>Attendance</th><th>Exam %</th><th>Category</th></tr></thead>
+              <tbody>${classified.map((c) => `
+                <tr>
+                  <td class="tabular-nums font-bold">${SMSApp.escapeHtml(c.student.rollNo)}</td>
+                  <td class="font-semibold">${SMSApp.escapeHtml(c.student.name)}</td>
+                  <td class="tabular-nums">${c.attendancePct}%</td>
+                  <td class="tabular-nums font-bold">${c.percentage}%</td>
+                  <td><span class="badge ${c.classification.badgeClass}">${c.classification.label}</span></td>
+                </tr>
+              `).join('')}</tbody>
+            </table></div>`
+          : '<div class="text-sm text-slate-500 py-6 text-center">No students assigned to this class yet. Add students from Student Management.</div>';
+        detailModal.classList.add('open');
+      }
+
+      document.getElementById('add-class-btn').addEventListener('click', () => {
+        const data = SMSStorage.getData();
+        document.getElementById('c-teacher').innerHTML = data.teachers.map((t) => `<option value="${t.id}">${SMSApp.escapeHtml(t.name)} (${t.subject})</option>`).join('');
+        modal.classList.add('open');
+      });
+      document.getElementById('cls-close').addEventListener('click', () => modal.classList.remove('open'));
+      document.getElementById('cls-cancel').addEventListener('click', () => modal.classList.remove('open'));
+      document.getElementById('cd-close').addEventListener('click', () => detailModal.classList.remove('open'));
+
+      document.getElementById('cls-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const grade = document.getElementById('c-grade').value.trim();
+        const sec = document.getElementById('c-sec').value.trim().toUpperCase();
+        const id = grade + '-' + sec;
+        const data = SMSStorage.getData();
+        if (data.classes.some((c) => c.id === id)) {
+          SMSApp.toast('Class ' + id + ' already exists!', 'error');
+          return;
+        }
+        SMSStorage.updateData((d) => {
+          d.classes.push({
+            id,
+            grade,
+            section: sec,
+            stream: document.getElementById('c-stream').value.trim(),
+            room: document.getElementById('c-room').value.trim(),
+            classTeacherId: document.getElementById('c-teacher').value,
+            subjects: document.getElementById('c-subjects').value.split(',').map((s) => s.trim()).filter(Boolean)
+          });
+        });
+        modal.classList.remove('open');
+        SMSApp.toast('Class ' + id + ' created!', 'success');
+        renderClasses();
+      });
+
+      renderClasses();
+    });
+  </script>
+</body>
+</html>

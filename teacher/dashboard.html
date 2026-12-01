@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Teacher Dashboard | Bright Future International School</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <section class="welcome-banner">
+          <div class="flex items-center gap-4 z-10">
+            <div id="tch-avatar"></div>
+            <div>
+              <span class="badge bg-white/15 text-blue-100 border border-white/20 mb-1" id="tch-qual-pill">Faculty</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold m-0" id="tch-welcome-name">Welcome, Priya Sharma</h2>
+              <p class="text-xs sm:text-sm text-blue-100/90 mt-1 mb-0" id="tch-meta-line">Subjects & Assigned Classes</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 z-10">
+            <label class="text-xs text-blue-100 font-semibold">Switch Faculty View:</label>
+            <select id="demo-teacher-switch" class="form-control w-auto text-xs font-semibold bg-white text-slate-900 py-1.5 px-3 rounded-lg"></select>
+          </div>
+        </section>
+
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div>
+              <div class="text-xs font-semibold text-slate-500">Assigned Students</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums" id="tch-kpi-students">0</div>
+              <div class="text-xs text-slate-500 mt-1" id="tch-kpi-classes">Across classes</div>
+            </div>
+            <div class="kpi-icon kpi-blue"><i class="fa-solid fa-user-graduate"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="text-xs font-semibold text-slate-500">Pending Attendance</div>
+              <div class="text-2xl font-extrabold text-amber-600 mt-1 tabular-nums" id="tch-kpi-pending">0</div>
+              <div class="text-xs text-slate-500 mt-1"><a href="attendance.html" class="text-blue-600 font-semibold hover:underline">Mark today →</a></div>
+            </div>
+            <div class="kpi-icon kpi-amber"><i class="fa-solid fa-clipboard-user"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="text-xs font-semibold text-slate-500">Slow Learners Flagged</div>
+              <div class="text-2xl font-extrabold text-rose-600 mt-1 tabular-nums" id="tch-kpi-slow">0</div>
+              <div class="text-xs text-slate-500 mt-1"><a href="performance.html" class="text-rose-600 font-semibold hover:underline">Monitor closely →</a></div>
+            </div>
+            <div class="kpi-icon kpi-red"><i class="fa-solid fa-brain"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="text-xs font-semibold text-slate-500">Upcoming Exams</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums" id="tch-kpi-exams">0</div>
+              <div class="text-xs text-slate-500 mt-1" id="tch-kpi-exam-date">Next: Dec 5</div>
+            </div>
+            <div class="kpi-icon kpi-purple"><i class="fa-solid fa-file-pen"></i></div>
+          </div>
+        </section>
+
+        <!-- Assigned Classes & Subjects Tags -->
+        <section class="sms-card p-4 flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold uppercase text-slate-500 mr-1">Assigned Classes:</span>
+            <div id="tch-class-badges" class="flex flex-wrap gap-1.5"></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold uppercase text-slate-500 mr-1">Subjects:</span>
+            <div id="tch-subject-badges" class="flex flex-wrap gap-1.5"></div>
+          </div>
+        </section>
+
+        <section class="grid-2-1">
+          <!-- Today's Teaching Schedule -->
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-regular fa-clock text-blue-600"></i> Today's Teaching Schedule</h3>
+              <a href="timetable.html" class="btn btn-soft-blue btn-xs">Full Weekly Schedule</a>
+            </div>
+            <div class="sms-card-body space-y-4">
+              <div id="tch-live-banner" class="live-lecture-card"></div>
+              <div class="table-responsive">
+                <table class="sms-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Class</th>
+                      <th>Subject</th>
+                      <th>Room</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="tch-today-tt"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-5">
+            <!-- Learner Distribution Chart -->
+            <div class="sms-card">
+              <div class="sms-card-header">
+                <h3 class="sms-card-title"><i class="fa-solid fa-chart-pie text-purple-600"></i> Learner Classification</h3>
+                <a href="performance.html" class="text-xs font-semibold text-blue-600 hover:underline">Analyzer</a>
+              </div>
+              <div class="sms-card-body">
+                <div class="chart-box chart-box-sm"><canvas id="tch-learner-chart"></canvas></div>
+              </div>
+            </div>
+
+            <!-- Recent Announcements -->
+            <div class="sms-card">
+              <div class="sms-card-header">
+                <h3 class="sms-card-title"><i class="fa-solid fa-bullhorn text-amber-500"></i> Recent Announcements</h3>
+                <a href="announcements.html" class="btn btn-primary btn-xs">Post Notice</a>
+              </div>
+              <div class="sms-card-body space-y-2.5" id="tch-recent-notices"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'teacher', activeNav: 'dashboard', pageTitle: 'Teacher Dashboard' });
+      if (!session) return;
+
+      const data = SMSStorage.getData();
+      const switcher = document.getElementById('demo-teacher-switch');
+      switcher.innerHTML = data.teachers.map((t) =>
+        `<option value="${t.id}" ${t.id === session.entityId ? 'selected' : ''}>${SMSApp.escapeHtml(t.name)} (${t.subject})</option>`
+      ).join('');
+      switcher.addEventListener('change', () => {
+        SMSAuth.switchActiveTeacher(switcher.value);
+        window.location.reload();
+      });
+
+      const teacher = data.teachers.find((t) => t.id === session.entityId) || data.teachers[0];
+      document.getElementById('tch-avatar').innerHTML = SMSApp.avatarHtml(teacher.name, 'avatar-lg');
+      document.getElementById('tch-qual-pill').textContent = teacher.qualification + ' • ' + teacher.experience;
+      document.getElementById('tch-welcome-name').textContent = 'Welcome, ' + teacher.name;
+      document.getElementById('tch-meta-line').textContent = 'Email: ' + teacher.email + ' • Primary Subject: ' + teacher.subject;
+
+      const assignedStudents = data.students.filter((s) => teacher.classes.includes(s.classId));
+      document.getElementById('tch-kpi-students').textContent = assignedStudents.length;
+      document.getElementById('tch-kpi-classes').textContent = teacher.classes.length + ' assigned classes';
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+      const markedClassesToday = new Set(
+        data.attendance.filter((a) => a.date === todayIso).map((a) => a.classId)
+      );
+      const pendingCount = teacher.classes.filter((c) => !markedClassesToday.has(c)).length;
+      document.getElementById('tch-kpi-pending').textContent = pendingCount;
+
+      const classified = SMSPerformance.getClassifiedStudents({ classId: 'ALL' })
+        .filter((item) => teacher.classes.includes(item.student.classId));
+      const counts = SMSPerformance.getCategoryCounts(classified);
+      document.getElementById('tch-kpi-slow').textContent = counts.slow;
+
+      const upcoming = (data.exams || []).filter((e) => e.status === 'Upcoming');
+      document.getElementById('tch-kpi-exams').textContent = upcoming.length;
+      document.getElementById('tch-kpi-exam-date').textContent = upcoming.length ? 'Next: ' + upcoming[0].date : 'None';
+
+      document.getElementById('tch-class-badges').innerHTML = teacher.classes.map((c) => `<span class="badge badge-blue">Class ${SMSApp.escapeHtml(c)}</span>`).join('');
+      document.getElementById('tch-subject-badges').innerHTML = (teacher.subjects || [teacher.subject]).map((s) => `<span class="badge badge-purple">${SMSApp.escapeHtml(s)}</span>`).join('');
+
+      // Today's teaching schedule
+      const live = SMSTimetable.getLiveTeacherStatus(teacher.id);
+      document.getElementById('tch-live-banner').innerHTML = `
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl ${live.isSunday ? 'bg-slate-200 text-slate-600' : (live.isBreak ? 'bg-amber-100 text-amber-700' : 'bg-blue-600 text-white')} flex items-center justify-center">
+            <i class="fa-solid ${live.isSunday ? 'fa-calendar-xmark' : (live.isBreak ? 'fa-mug-hot' : 'fa-person-chalkboard')}"></i>
+          </div>
+          <div>
+            <div class="font-bold text-sm text-slate-900">${SMSApp.escapeHtml(live.headline)}</div>
+            <div class="text-xs text-slate-600">${SMSApp.escapeHtml(live.subtext)}</div>
+          </div>
+        </div>
+        <span class="badge badge-purple">${SMSApp.escapeHtml(live.effectiveNow.dayName)}</span>
+      `;
+
+      const tbody = document.getElementById('tch-today-tt');
+      if (live.isSunday) {
+        tbody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-slate-500 font-semibold">No Classes Today — Sunday Holiday</td></tr>';
+      } else {
+        tbody.innerHTML = live.slots.map((slot) => {
+          const st = live.slotStates[slot.id];
+          const badge = st === 'current'
+            ? (slot.isBreak ? '<span class="badge badge-yellow">Break Time</span>' : '<span class="badge badge-green">Active Class</span>')
+            : (st === 'completed' ? '<span class="badge badge-slate">Completed</span>' : '<span class="badge badge-blue">Upcoming</span>');
+          return `
+            <tr class="${st === 'current' ? (slot.isBreak ? 'timetable-row-break' : 'timetable-row-active') : (slot.isBreak ? 'timetable-row-break' : '')}">
+              <td class="tabular-nums font-semibold">${SMSApp.escapeHtml(slot.timeLabel)}</td>
+              <td>${slot.isBreak ? '—' : `<span class="badge badge-blue">${SMSApp.escapeHtml(slot.classId)}</span>`}</td>
+              <td class="font-semibold">${SMSApp.escapeHtml(slot.subject)}</td>
+              <td>${SMSApp.escapeHtml(slot.room)}</td>
+              <td>${badge}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      SMSApp.renderChart('tch-learner-chart', {
+        type: 'doughnut',
+        data: {
+          labels: ['Fast Learners', 'Medium Learners', 'Slow Learners'],
+          datasets: [{
+            data: [counts.fast, counts.medium, counts.slow],
+            backgroundColor: ['#10b981', '#3b82f6', '#ef4444']
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false }
+      });
+
+      const notices = SMSNotifications.getNotificationsForRole('teacher').slice(0, 3);
+      document.getElementById('tch-recent-notices').innerHTML = notices.map((n) => `
+        <div class="p-3 rounded-xl border border-slate-100 bg-slate-50">
+          <div class="text-xs font-bold text-slate-900">${SMSApp.escapeHtml(n.title)}</div>
+          <div class="text-xs text-slate-600 mt-0.5">${SMSApp.escapeHtml(n.message)}</div>
+        </div>
+      `).join('');
+    });
+  </script>
+</body>
+</html>

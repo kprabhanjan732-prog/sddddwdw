@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Students Directory | Teacher Portal</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 m-0">Students Directory & Academic Profiles</h2>
+            <p class="text-sm text-slate-500 m-0">Search students, inspect attendance & examination performance</p>
+          </div>
+        </div>
+
+        <section class="sms-card p-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="search" id="st-search" class="form-control" placeholder="Search by student name or roll no...">
+            <select id="st-class" class="form-control"></select>
+            <select id="st-cat" class="form-control">
+              <option value="ALL">All Learner Categories</option>
+              <option value="fast">Fast Learners</option>
+              <option value="medium">Medium Learners</option>
+              <option value="slow">Slow Learners</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="sms-card">
+          <div class="sms-card-header">
+            <h3 class="sms-card-title"><i class="fa-solid fa-user-graduate text-blue-600"></i> Student Roster</h3>
+            <span class="badge badge-blue" id="st-count-badge">0 Students</span>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table">
+              <thead>
+                <tr>
+                  <th>Roll No</th>
+                  <th>Student</th>
+                  <th>Class</th>
+                  <th>Attendance</th>
+                  <th>Pre-Board %</th>
+                  <th>Category</th>
+                  <th>Profile</th>
+                </tr>
+              </thead>
+              <tbody id="st-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Student Detail Modal -->
+  <div id="student-modal" class="sms-modal-backdrop">
+    <div class="sms-modal sms-modal-lg">
+      <div class="sms-card-header">
+        <h3 class="sms-card-title" id="sm-title">Student Profile</h3>
+        <button type="button" id="sm-close" class="btn btn-outline btn-xs"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="sms-card-body space-y-4" id="sm-body"></div>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'teacher', activeNav: 'students', pageTitle: 'Students Directory' });
+      if (!session) return;
+
+      const data = SMSStorage.getData();
+      const clsSel = document.getElementById('st-class');
+      clsSel.innerHTML = '<option value="ALL">All Classes</option>' + data.classes.map((c) => `<option value="${c.id}">Class ${c.id}</option>`).join('');
+
+      const searchEl = document.getElementById('st-search');
+      const catEl = document.getElementById('st-cat');
+
+      function renderTable() {
+        const q = searchEl.value.trim().toLowerCase();
+        const items = SMSPerformance.getClassifiedStudents({ classId: clsSel.value, category: catEl.value })
+          .filter((item) => !q || item.student.name.toLowerCase().includes(q) || item.student.rollNo.toLowerCase().includes(q));
+
+        document.getElementById('st-count-badge').textContent = items.length + ' Students';
+        document.getElementById('st-tbody').innerHTML = items.map((item) => {
+          const st = item.student;
+          return `
+            <tr>
+              <td class="tabular-nums font-bold">${SMSApp.escapeHtml(st.rollNo)}</td>
+              <td>
+                <div class="flex items-center gap-2.5">
+                  ${SMSApp.avatarHtml(st.name)}
+                  <div>
+                    <div class="font-semibold text-slate-900">${SMSApp.escapeHtml(st.name)}</div>
+                    <div class="text-xs text-slate-500">${SMSApp.escapeHtml(st.email)}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge badge-blue">${SMSApp.escapeHtml(st.classId)}</span></td>
+              <td class="tabular-nums font-semibold ${item.attendancePct < 75 ? 'text-rose-600' : 'text-emerald-700'}">${item.attendancePct}%</td>
+              <td class="tabular-nums font-bold">${item.percentage}% (${item.grade})</td>
+              <td><span class="badge ${item.classification.badgeClass}">${item.classification.label}</span></td>
+              <td><button type="button" class="btn btn-soft-blue btn-xs" data-view-sid="${st.id}">Inspect</button></td>
+            </tr>
+          `;
+        }).join('');
+
+        document.querySelectorAll('[data-view-sid]').forEach((btn) => {
+          btn.addEventListener('click', () => openStudentModal(btn.getAttribute('data-view-sid')));
+        });
+      }
+
+      const modal = document.getElementById('student-modal');
+      document.getElementById('sm-close').addEventListener('click', () => modal.classList.remove('open'));
+      modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('open'); });
+
+      function openStudentModal(sid) {
+        const fresh = SMSStorage.getData();
+        const st = fresh.students.find((s) => s.id === sid);
+        if (!st) return;
+        const att = SMSAttendance.calculateStudentAttendance(sid);
+        const latest = SMSExam.getLatestCompletedExam();
+        const sum = latest ? SMSExam.getStudentExamSummary(sid, latest.id) : null;
+        const cls = SMSPerformance.classifyPercentage(sum ? sum.percentage : 0);
+
+        document.getElementById('sm-title').innerHTML = `<i class="fa-solid fa-id-card text-blue-600"></i> ${SMSApp.escapeHtml(st.name)} (${SMSApp.escapeHtml(st.rollNo)})`;
+        document.getElementById('sm-body').innerHTML = `
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">Class & Parent</div><div class="font-bold text-sm mt-0.5">Class ${st.classId} • ${SMSApp.escapeHtml(st.parentName)}</div></div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">Attendance</div><div class="font-bold text-sm mt-0.5 ${att.isBelowThreshold ? 'text-rose-600' : 'text-emerald-700'}">${att.percentage}% (${att.present}/${att.totalDays} days)</div></div>
+            <div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">Learner Tier</div><div class="mt-0.5"><span class="badge ${cls.badgeClass}">${cls.label} (${sum ? sum.percentage : 0}%)</span></div></div>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table">
+              <thead><tr><th>Subject</th><th>Marks</th><th>Percentage</th><th>Grade</th></tr></thead>
+              <tbody>
+                ${(sum ? sum.records : []).map((r) => `
+                  <tr>
+                    <td class="font-semibold">${SMSApp.escapeHtml(r.subject)}</td>
+                    <td class="tabular-nums">${r.obtainedMarks}/${r.maxMarks}</td>
+                    <td class="tabular-nums font-bold">${r.percentage}%</td>
+                    <td><span class="badge ${SMSExam.gradeBadgeClass(r.grade)}">${r.grade}</span></td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        `;
+        modal.classList.add('open');
+      }
+
+      searchEl.addEventListener('input', renderTable);
+      clsSel.addEventListener('change', renderTable);
+      catEl.addEventListener('change', renderTable);
+      renderTable();
+    });
+  </script>
+</body>
+</html>

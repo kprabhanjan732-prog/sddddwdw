@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Bright Future International School | Smart School Management System</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="bg-slate-50 text-slate-900">
+  <!-- Top Landing Navigation -->
+  <header class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-18 py-3 flex items-center justify-between gap-4">
+      <a href="index.html" class="flex items-center gap-3">
+        <img src="assets/images/school-logo.svg" alt="BFIS Logo" class="w-11 h-11 rounded-xl shadow-sm">
+        <div>
+          <div class="font-display font-bold text-base sm:text-lg text-slate-900 leading-tight">Bright Future International School</div>
+          <div class="text-xs text-blue-600 font-semibold">Smart School Management Platform</div>
+        </div>
+      </a>
+      <nav class="hidden md:flex items-center gap-6 text-sm font-semibold text-slate-600">
+        <a href="#portals" class="hover:text-blue-600 transition">Role Portals</a>
+        <a href="#live-timetable" class="hover:text-blue-600 transition">Smart Timetable</a>
+        <a href="#classification" class="hover:text-blue-600 transition">Learner AI</a>
+        <a href="#leaderboard-calendar" class="hover:text-blue-600 transition">Leaderboard & Calendar</a>
+      </nav>
+      <div class="flex items-center gap-2.5">
+        <a href="login.html" id="nav-auth-btn" class="btn btn-primary btn-sm">
+          <i class="fa-solid fa-right-to-bracket"></i> Portal Login
+        </a>
+        <button type="button" id="mobile-nav-toggle" class="md:hidden w-10 h-10 rounded-xl border border-slate-200 flex items-center justify-center text-slate-700 bg-white">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-nav-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-3 space-y-2 text-sm font-semibold text-slate-700">
+      <a href="#portals" class="block py-1.5">Role Portals</a>
+      <a href="#live-timetable" class="block py-1.5">Smart Timetable</a>
+      <a href="#classification" class="block py-1.5">Learner Analytics</a>
+      <a href="#leaderboard-calendar" class="block py-1.5">Leaderboard & Calendar</a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden" style="background: linear-gradient(135deg, #081226 0%, #1e3a8a 52%, #5b21b6 100%);">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20 text-white relative z-10">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7 space-y-6">
+          <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 border border-white/20 text-xs font-semibold text-blue-100">
+            <span class="pulse-dot"></span>
+            Academic Session 2026–2027 • Mon–Sat • 08:00 AM – 02:00 PM
+          </div>
+          <h1 class="font-display text-3xl sm:text-5xl font-extrabold leading-tight m-0">
+            Next-Generation <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-300 via-sky-200 to-purple-300">School Management</span> Ecosystem
+          </h1>
+          <p class="text-blue-100/90 text-base sm:text-lg max-w-2xl leading-relaxed m-0">
+            Empowering students, teachers, parents, and school leadership with live smart timetables, automated attendance tracking, exam analytics, and Fast/Medium/Slow learner classification.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <a href="login.html" class="btn bg-white text-slate-900 hover:bg-blue-50 font-bold px-6 py-3 rounded-xl shadow-lg">
+              <i class="fa-solid fa-rocket text-blue-600"></i> Launch Role Portal
+            </a>
+            <a href="#live-timetable" class="btn bg-white/10 text-white border border-white/25 hover:bg-white/20 px-5 py-3 rounded-xl">
+              <i class="fa-regular fa-clock"></i> View Live Timetable
+            </a>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4">
+            <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5 backdrop-blur-sm">
+              <div class="text-2xl font-extrabold tabular-nums" id="hero-students-count">36</div>
+              <div class="text-xs text-blue-200">Active Students</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5 backdrop-blur-sm">
+              <div class="text-2xl font-extrabold tabular-nums" id="hero-teachers-count">9</div>
+              <div class="text-xs text-blue-200">Expert Faculty</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5 backdrop-blur-sm">
+              <div class="text-2xl font-extrabold tabular-nums" id="hero-classes-count">6</div>
+              <div class="text-xs text-blue-200">Classes (10–12)</div>
+            </div>
+            <div class="rounded-2xl bg-white/10 border border-white/15 p-3.5 backdrop-blur-sm">
+              <div class="text-2xl font-extrabold tabular-nums text-emerald-300" id="hero-att-pct">85%</div>
+              <div class="text-xs text-blue-200">Avg Attendance</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Instant Demo Portal Launcher Card -->
+        <div class="lg:col-span-5">
+          <div class="bg-white text-slate-900 rounded-3xl p-6 shadow-2xl border border-slate-200 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <span class="badge badge-purple mb-1">1-Click Interactive Demo</span>
+                <h2 class="text-lg font-bold m-0 text-slate-900">Quick Portal Access</h2>
+              </div>
+              <i class="fa-solid fa-shield-halved text-2xl text-blue-600"></i>
+            </div>
+            <p class="text-xs text-slate-500 m-0">
+              Select any portal below to explore live LocalStorage features immediately, or sign in on the dedicated login page.
+            </p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <button type="button" data-quick-login="student" class="text-left p-3.5 rounded-2xl border border-blue-100 bg-blue-50/70 hover:bg-blue-100/70 transition cursor-pointer">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="w-9 h-9 rounded-xl bg-blue-600 text-white flex items-center justify-center"><i class="fa-solid fa-user-graduate"></i></span>
+                  <span class="text-[11px] font-bold text-blue-700">student / student123</span>
+                </div>
+                <div class="font-bold text-sm text-slate-900">Student Portal</div>
+                <div class="text-xs text-slate-600">Aarav Patel • 12-A</div>
+              </button>
+
+              <button type="button" data-quick-login="teacher" class="text-left p-3.5 rounded-2xl border border-purple-100 bg-purple-50/70 hover:bg-purple-100/70 transition cursor-pointer">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="w-9 h-9 rounded-xl bg-purple-600 text-white flex items-center justify-center"><i class="fa-solid fa-chalkboard-user"></i></span>
+                  <span class="text-[11px] font-bold text-purple-700">teacher / teacher123</span>
+                </div>
+                <div class="font-bold text-sm text-slate-900">Teacher Portal</div>
+                <div class="text-xs text-slate-600">Priya Sharma • Faculty</div>
+              </button>
+
+              <button type="button" data-quick-login="principal" class="text-left p-3.5 rounded-2xl border border-slate-200 bg-slate-100/80 hover:bg-slate-200/70 transition cursor-pointer">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="w-9 h-9 rounded-xl bg-slate-900 text-white flex items-center justify-center"><i class="fa-solid fa-user-tie"></i></span>
+                  <span class="text-[11px] font-bold text-slate-700">principal / admin123</span>
+                </div>
+                <div class="font-bold text-sm text-slate-900">Principal / Admin</div>
+                <div class="text-xs text-slate-600">Full School Control</div>
+              </button>
+
+              <button type="button" data-quick-login="parent" class="text-left p-3.5 rounded-2xl border border-emerald-100 bg-emerald-50/70 hover:bg-emerald-100/70 transition cursor-pointer">
+                <div class="flex items-center justify-between mb-1">
+                  <span class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center"><i class="fa-solid fa-people-roof"></i></span>
+                  <span class="text-[11px] font-bold text-emerald-700">parent / parent123</span>
+                </div>
+                <div class="font-bold text-sm text-slate-900">Parent Portal</div>
+                <div class="text-xs text-slate-600">Rajesh Patel • Guardian</div>
+              </button>
+            </div>
+            <div class="text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
+              <i class="fa-solid fa-circle-info text-blue-600 mr-1"></i>
+              Demo frontend simulation powered by JavaScript & LocalStorage (not production auth).
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Role Portals Overview -->
+  <section id="portals" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="text-center max-w-2xl mx-auto mb-10">
+      <span class="badge badge-blue mb-2">Role-Based Architecture</span>
+      <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 m-0">Dedicated Portals for Every Stakeholder</h2>
+      <p class="text-slate-600 mt-2 text-sm sm:text-base">Tailored workflows, real-time analytics, and persistent LocalStorage state across all portals.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+      <div class="sms-card sms-card-hover p-6 flex flex-col justify-between">
+        <div>
+          <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-user-graduate"></i></div>
+          <h3 class="text-lg font-bold text-slate-900 m-0">Student Portal</h3>
+          <ul class="mt-3 space-y-2 text-xs text-slate-600 pl-4 list-disc">
+            <li>Live smart lecture tracker & weekly timetable</li>
+            <li>Subject-wise attendance & monthly calendar</li>
+            <li>Unit Test, Midterm, Pre-Board & Final results</li>
+            <li>Homework submissions & academic charts</li>
+          </ul>
+        </div>
+        <a href="login.html?role=student" class="btn btn-soft-blue btn-sm mt-5 w-full">Open Student Login</a>
+      </div>
+
+      <div class="sms-card sms-card-hover p-6 flex flex-col justify-between">
+        <div>
+          <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-chalkboard-user"></i></div>
+          <h3 class="text-lg font-bold text-slate-900 m-0">Teacher Portal</h3>
+          <ul class="mt-3 space-y-2 text-xs text-slate-600 pl-4 list-disc">
+            <li>Mark & edit Present / Absent / Late attendance</li>
+            <li>Automatic Fast / Medium / Slow classification</li>
+            <li>Slow learner mentoring & remedial tracker</li>
+            <li>Marks entry, homework & student notices</li>
+          </ul>
+        </div>
+        <a href="login.html?role=teacher" class="btn btn-soft-blue btn-sm mt-5 w-full">Open Teacher Login</a>
+      </div>
+
+      <div class="sms-card sms-card-hover p-6 flex flex-col justify-between">
+        <div>
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-900 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-shield-halved"></i></div>
+          <h3 class="text-lg font-bold text-slate-900 m-0">Principal / Admin</h3>
+          <ul class="mt-3 space-y-2 text-xs text-slate-600 pl-4 list-disc">
+            <li>Full Student, Teacher & Class CRUD management</li>
+            <li>Conflict-free Timetable Builder (Teacher/Room checks)</li>
+            <li>School-wide attendance & exam analytics</li>
+            <li>Low-attendance alerts & notice broadcasts</li>
+          </ul>
+        </div>
+        <a href="login.html?role=principal" class="btn btn-soft-blue btn-sm mt-5 w-full">Open Admin Login</a>
+      </div>
+
+      <div class="sms-card sms-card-hover p-6 flex flex-col justify-between">
+        <div>
+          <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl mb-4"><i class="fa-solid fa-people-roof"></i></div>
+          <h3 class="text-lg font-bold text-slate-900 m-0">Parent Portal</h3>
+          <ul class="mt-3 space-y-2 text-xs text-slate-600 pl-4 list-disc">
+            <li>Monitor child attendance & <75% alerts</li>
+            <li>Inspect exam marks, grades & progress charts</li>
+            <li>Track pending homework deadlines</li>
+            <li>School announcements & PTM scheduling</li>
+          </ul>
+        </div>
+        <a href="login.html?role=parent" class="btn btn-soft-blue btn-sm mt-5 w-full">Open Parent Login</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- Live Timetable Preview Section -->
+  <section id="live-timetable" class="bg-white border-y border-slate-200 py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="badge badge-purple mb-2">Smart System-Clock Timetable</span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 m-0">Class 12-A Live Schedule Preview</h2>
+          <p class="text-sm text-slate-600 mt-1 mb-0">Conflict-free schedule across Classes 10-A to 12-B (Monday to Saturday, 08:00 AM – 02:00 PM).</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="home-tt-class" class="form-control w-auto text-sm font-semibold">
+            <option value="12-A">Class 12-A</option>
+            <option value="12-B">Class 12-B</option>
+            <option value="11-A">Class 11-A</option>
+            <option value="11-B">Class 11-B</option>
+            <option value="10-A">Class 10-A</option>
+            <option value="10-B">Class 10-B</option>
+          </select>
+          <select id="home-tt-day" class="form-control w-auto text-sm font-semibold">
+            <option value="">Live Today</option>
+            <option value="Monday">Monday</option>
+            <option value="Tuesday">Tuesday</option>
+            <option value="Wednesday">Wednesday</option>
+            <option value="Thursday">Thursday</option>
+            <option value="Friday">Friday</option>
+            <option value="Saturday">Saturday</option>
+            <option value="Sunday">Sunday</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="home-live-banner" class="live-lecture-card mb-5"></div>
+
+      <div class="sms-card overflow-hidden">
+        <div class="table-responsive">
+          <table class="sms-table">
+            <thead>
+              <tr>
+                <th>Time Slot</th>
+                <th>Subject</th>
+                <th>Faculty</th>
+                <th>Classroom</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="home-tt-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Smart Classification Preview -->
+  <section id="classification" class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+      <div class="lg:col-span-5 space-y-4">
+        <span class="badge badge-green">Configurable Academic Intelligence</span>
+        <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 m-0">Smart Learner Classification</h2>
+        <p class="text-sm sm:text-base text-slate-600 m-0">
+          Automatically categorizes students from examination scores into actionable learning cohorts so teachers can mentor slow learners early while challenging top performers.
+        </p>
+        <div class="space-y-3 pt-2">
+          <div class="p-4 rounded-2xl learner-card-fast flex items-center justify-between">
+            <div>
+              <div class="font-bold text-emerald-900 text-sm">Fast Learners (75% – 100%)</div>
+              <div class="text-xs text-emerald-800">Advanced challenges & peer mentoring</div>
+            </div>
+            <span class="text-xl font-extrabold text-emerald-700 tabular-nums" id="home-fast-count">0</span>
+          </div>
+          <div class="p-4 rounded-2xl learner-card-medium flex items-center justify-between">
+            <div>
+              <div class="font-bold text-blue-900 text-sm">Medium Learners (40% – 74%)</div>
+              <div class="text-xs text-blue-800">Guided mock practice & concept reinforcement</div>
+            </div>
+            <span class="text-xl font-extrabold text-blue-700 tabular-nums" id="home-med-count">0</span>
+          </div>
+          <div class="p-4 rounded-2xl learner-card-slow flex items-center justify-between">
+            <div>
+              <div class="font-bold text-rose-900 text-sm">Slow Learners (Below 40%)</div>
+              <div class="text-xs text-rose-800">Dedicated remedial monitoring & parent alerts</div>
+            </div>
+            <span class="text-xl font-extrabold text-rose-700 tabular-nums" id="home-slow-count">0</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="lg:col-span-7">
+        <div class="sms-card overflow-hidden">
+          <div class="sms-card-header">
+            <h3 class="sms-card-title"><i class="fa-solid fa-layer-group text-purple-600"></i> Class 12-A Benchmark Classification</h3>
+            <a href="login.html?role=teacher" class="btn btn-outline btn-xs">Open Teacher Analyzer</a>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table">
+              <thead>
+                <tr>
+                  <th>Student</th>
+                  <th>Roll No</th>
+                  <th>Marks</th>
+                  <th>Percentage</th>
+                  <th>Category</th>
+                </tr>
+              </thead>
+              <tbody id="home-learner-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Leaderboard & Academic Calendar -->
+  <section id="leaderboard-calendar" class="bg-white border-t border-slate-200 py-14">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <!-- Top 10 Leaderboard -->
+      <div class="sms-card overflow-hidden">
+        <div class="sms-card-header">
+          <h3 class="sms-card-title"><i class="fa-solid fa-trophy text-amber-500"></i> Top 10 Student Leaderboard</h3>
+          <span class="badge badge-blue">Pre-Board Results</span>
+        </div>
+        <div class="table-responsive">
+          <table class="sms-table">
+            <thead>
+              <tr>
+                <th>Rank</th>
+                <th>Student</th>
+                <th>Class</th>
+                <th>Score</th>
+              </tr>
+            </thead>
+            <tbody id="home-leaderboard-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Academic Calendar -->
+      <div class="sms-card overflow-hidden">
+        <div class="sms-card-header">
+          <h3 class="sms-card-title"><i class="fa-regular fa-calendar-days text-blue-600"></i> Academic Calendar 2026–27</h3>
+          <span class="badge badge-purple">Upcoming Events</span>
+        </div>
+        <div class="sms-card-body space-y-3" id="home-calendar-list"></div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="bg-slate-900 text-slate-300 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs">
+      <div class="flex items-center gap-3">
+        <img src="assets/images/school-logo.svg" alt="BFIS Logo" class="w-8 h-8 rounded-lg">
+        <div>
+          <div class="font-bold text-white">Bright Future International School</div>
+          <div class="text-slate-400">Frontend Static School Management System • Simulated with JavaScript & LocalStorage</div>
+        </div>
+      </div>
+      <div class="flex gap-4">
+        <a href="login.html?role=student" class="hover:text-white">Student</a>
+        <a href="login.html?role=teacher" class="hover:text-white">Teacher</a>
+        <a href="login.html?role=principal" class="hover:text-white">Principal</a>
+        <a href="login.html?role=parent" class="hover:text-white">Parent</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/notifications.js"></script>
+  <script src="js/timetable.js"></script>
+  <script src="js/attendance.js"></script>
+  <script src="js/examination.js"></script>
+  <script src="js/performance.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const mobileToggle = document.getElementById('mobile-nav-toggle');
+      const mobileMenu = document.getElementById('mobile-nav-menu');
+      if (mobileToggle && mobileMenu) {
+        mobileToggle.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+      }
+
+      const session = SMSAuth.getSession();
+      const navAuthBtn = document.getElementById('nav-auth-btn');
+      if (session && navAuthBtn) {
+        navAuthBtn.href = SMSAuth.getDashboardPath(session.role);
+        navAuthBtn.innerHTML = '<i class="fa-solid fa-gauge-high"></i> Open ' + session.role.charAt(0).toUpperCase() + session.role.slice(1) + ' Dashboard';
+      }
+
+      const data = SMSStorage.getData();
+      document.getElementById('hero-students-count').textContent = data.students.length;
+      document.getElementById('hero-teachers-count').textContent = data.teachers.length;
+      document.getElementById('hero-classes-count').textContent = data.classes.length;
+      document.getElementById('hero-att-pct').textContent = SMSAttendance.getSchoolAttendancePercentage() + '%';
+
+      // Quick 1-click demo login buttons
+      document.querySelectorAll('[data-quick-login]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const role = btn.getAttribute('data-quick-login');
+          const creds = SMSAuth.DEMO_ACCOUNTS[role];
+          const res = SMSAuth.login(creds.username, creds.password, role, true);
+          if (res.ok) window.location.href = SMSAuth.getDashboardPath(role);
+        });
+      });
+
+      // Timetable preview
+      const classSelect = document.getElementById('home-tt-class');
+      const daySelect = document.getElementById('home-tt-day');
+
+      function renderHomeTimetable() {
+        const cls = classSelect.value;
+        const dayOverride = daySelect.value || null;
+        const status = SMSTimetable.getLiveClassStatus(cls, dayOverride, null);
+        const banner = document.getElementById('home-live-banner');
+        const tbody = document.getElementById('home-tt-tbody');
+
+        banner.innerHTML = `
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl ${status.isSunday ? 'bg-slate-200 text-slate-600' : (status.isBreak ? 'bg-amber-100 text-amber-700' : 'bg-blue-600 text-white')} flex items-center justify-center text-lg">
+              <i class="fa-solid ${status.isSunday ? 'fa-calendar-xmark' : (status.isBreak ? 'fa-mug-hot' : 'fa-chalkboard')}"></i>
+            </div>
+            <div>
+              <div class="flex items-center gap-2">
+                ${status.currentSlot && !status.isBreak ? '<span class="pulse-dot"></span>' : ''}
+                <span class="font-bold text-slate-900 text-sm sm:text-base">${SMSApp.escapeHtml(status.headline)}</span>
+              </div>
+              <div class="text-xs text-slate-600 mt-0.5">${SMSApp.escapeHtml(status.subtext)}</div>
+            </div>
+          </div>
+          <span class="badge badge-purple">${SMSApp.escapeHtml(status.effectiveNow.dayName)} • Class ${SMSApp.escapeHtml(cls)}</span>
+        `;
+
+        if (status.isSunday) {
+          tbody.innerHTML = '<tr><td colspan="5" class="text-center py-8 text-slate-500 font-semibold"><i class="fa-regular fa-sun text-amber-500 mr-2"></i>No Classes Today — Sunday Holiday</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = status.slots.map((slot) => {
+          const st = status.slotStates[slot.id];
+          const rowCls = st === 'current' ? (slot.isBreak ? 'timetable-row-break font-semibold' : 'timetable-row-active font-semibold') : (slot.isBreak ? 'timetable-row-break' : '');
+          const badge = st === 'current'
+            ? (slot.isBreak ? '<span class="badge badge-yellow">Break Time</span>' : '<span class="badge badge-green">Running Now</span>')
+            : (st === 'completed' ? '<span class="badge badge-slate">Completed</span>' : '<span class="badge badge-blue">Upcoming</span>');
+          return `
+            <tr class="${rowCls}">
+              <td class="tabular-nums font-semibold">${SMSApp.escapeHtml(slot.timeLabel)}</td>
+              <td>${SMSApp.escapeHtml(slot.subject)}</td>
+              <td>${SMSApp.escapeHtml(slot.teacherName)}</td>
+              <td>${SMSApp.escapeHtml(slot.room)}</td>
+              <td>${badge}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      classSelect.addEventListener('change', renderHomeTimetable);
+      daySelect.addEventListener('change', renderHomeTimetable);
+      renderHomeTimetable();
+
+      // Classification summary
+      const allClassified = SMSPerformance.getClassifiedStudents({ classId: 'ALL' });
+      const counts = SMSPerformance.getCategoryCounts(allClassified);
+      document.getElementById('home-fast-count').textContent = counts.fast + ' Students';
+      document.getElementById('home-med-count').textContent = counts.medium + ' Students';
+      document.getElementById('home-slow-count').textContent = counts.slow + ' Students';
+
+      const class12A = SMSPerformance.getClassifiedStudents({ classId: '12-A' });
+      document.getElementById('home-learner-tbody').innerHTML = class12A.map((item) => `
+        <tr>
+          <td class="font-semibold text-slate-900">${SMSApp.escapeHtml(item.student.name)}</td>
+          <td class="tabular-nums">${SMSApp.escapeHtml(item.student.rollNo)}</td>
+          <td class="tabular-nums">${item.totalObtained}/${item.totalMax}</td>
+          <td class="font-bold tabular-nums">${item.percentage}%</td>
+          <td><span class="badge ${item.classification.badgeClass}">${item.classification.label}</span></td>
+        </tr>
+      `).join('');
+
+      // Top 10 Leaderboard
+      const top10 = SMSExam.getTopLeaderboard(10);
+      document.getElementById('home-leaderboard-tbody').innerHTML = top10.map((row) => `
+        <tr>
+          <td><span class="badge ${row.rank <= 3 ? 'badge-yellow' : 'badge-slate'}">#${row.rank}</span></td>
+          <td class="font-semibold text-slate-900">${SMSApp.escapeHtml(row.student.name)}</td>
+          <td><span class="badge badge-blue">${SMSApp.escapeHtml(row.student.classId)}</span></td>
+          <td class="font-bold tabular-nums text-emerald-700">${row.percentage}% (${row.grade})</td>
+        </tr>
+      `).join('');
+
+      // Academic Calendar
+      const badgeMap = { exam: 'badge-blue', event: 'badge-purple', activity: 'badge-green', holiday: 'badge-yellow' };
+      document.getElementById('home-calendar-list').innerHTML = (data.calendarEvents || []).map((ev) => `
+        <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 flex items-start justify-between gap-3">
+          <div>
+            <div class="font-bold text-sm text-slate-900">${SMSApp.escapeHtml(ev.title)}</div>
+            <div class="text-xs text-slate-600 mt-0.5">${SMSApp.escapeHtml(ev.description)}</div>
+          </div>
+          <div class="text-right flex-shrink-0">
+            <span class="badge ${badgeMap[ev.type] || 'badge-slate'} capitalize">${SMSApp.escapeHtml(ev.type)}</span>
+            <div class="text-xs font-semibold text-slate-500 mt-1 tabular-nums">${SMSApp.escapeHtml(ev.date)}</div>
+          </div>
+        </div>
+      `).join('');
+    });
+  </script>
+</body>
+</html>

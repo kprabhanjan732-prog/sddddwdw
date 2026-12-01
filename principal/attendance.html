@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Reports | Principal Portal</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 m-0">School-Wide Attendance Reports</h2>
+            <p class="text-sm text-slate-500 m-0">Class-wise overview, faculty tracking & students below 75% attendance</p>
+          </div>
+          <div class="flex gap-2 no-print">
+            <button type="button" id="pa-export" class="btn btn-outline btn-sm"><i class="fa-solid fa-file-csv"></i> Export Report CSV</button>
+            <button type="button" onclick="window.print()" class="btn btn-primary btn-sm"><i class="fa-solid fa-print"></i> Print Report</button>
+          </div>
+        </div>
+
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div><div class="text-xs font-semibold text-slate-500">School-Wide Average</div><div class="text-2xl font-extrabold text-blue-600 mt-1 tabular-nums" id="pa-avg">0%</div></div>
+            <div class="kpi-icon kpi-blue"><i class="fa-solid fa-school"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div><div class="text-xs font-semibold text-slate-500">Students ≥ 90%</div><div class="text-2xl font-extrabold text-emerald-600 mt-1 tabular-nums" id="pa-90">0</div></div>
+            <div class="kpi-icon kpi-green"><i class="fa-solid fa-award"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div><div class="text-xs font-semibold text-slate-500">Students 75% – 89%</div><div class="text-2xl font-extrabold text-blue-700 mt-1 tabular-nums" id="pa-75">0</div></div>
+            <div class="kpi-icon kpi-purple"><i class="fa-solid fa-user-check"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div><div class="text-xs font-semibold text-slate-500">Below 75% Warning</div><div class="text-2xl font-extrabold text-rose-600 mt-1 tabular-nums" id="pa-low">0</div></div>
+            <div class="kpi-icon kpi-red"><i class="fa-solid fa-triangle-exclamation"></i></div>
+          </div>
+        </section>
+
+        <section class="grid-2">
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-chart-column text-blue-600"></i> Class-Wise Attendance Comparison</h3>
+            </div>
+            <div class="sms-card-body"><div class="chart-box"><canvas id="pa-chart"></canvas></div></div>
+          </div>
+
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-table text-purple-600"></i> Class-Wise Summary</h3>
+            </div>
+            <div class="table-responsive">
+              <table class="sms-table">
+                <thead><tr><th>Class</th><th>Students</th><th>Avg Attendance</th><th>Below 75%</th></tr></thead>
+                <tbody id="pa-class-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- Teacher-Wise Overview -->
+        <section class="sms-card">
+          <div class="sms-card-header">
+            <h3 class="sms-card-title"><i class="fa-solid fa-chalkboard-user text-blue-600"></i> Teacher-Wise Class Attendance Overview</h3>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table">
+              <thead><tr><th>Class Teacher</th><th>Assigned Class</th><th>Subject</th><th>Class Avg Attendance</th></tr></thead>
+              <tbody id="pa-teacher-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Below 75% Alert Table -->
+        <section class="sms-card border-rose-200">
+          <div class="sms-card-header bg-rose-50/70">
+            <h3 class="sms-card-title text-rose-900"><i class="fa-solid fa-triangle-exclamation text-rose-600"></i> Students Below 75% Attendance</h3>
+            <button type="button" id="send-bulk-att-alert" class="btn btn-danger btn-xs no-print"><i class="fa-solid fa-bell"></i> Send Low Attendance Alerts</button>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table">
+              <thead><tr><th>Roll No</th><th>Student</th><th>Class</th><th>Present / Total</th><th>Attendance %</th><th>Parent Contact</th></tr></thead>
+              <tbody id="pa-below-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'principal', activeNav: 'attendance', pageTitle: 'Attendance Reports' });
+      if (!session) return;
+
+      const data = SMSStorage.getData();
+      const classSummary = SMSAttendance.getClassAttendanceSummary();
+      const schoolAvg = SMSAttendance.getSchoolAttendancePercentage();
+      const below75 = SMSAttendance.getStudentsBelowThreshold();
+
+      let c90 = 0, c75 = 0;
+      data.students.forEach((s) => {
+        const p = SMSAttendance.calculateStudentAttendance(s.id).percentage;
+        if (p >= 90) c90++;
+        else if (p >= 75) c75++;
+      });
+
+      document.getElementById('pa-avg').textContent = schoolAvg + '%';
+      document.getElementById('pa-90').textContent = c90;
+      document.getElementById('pa-75').textContent = c75;
+      document.getElementById('pa-low').textContent = below75.length;
+
+      SMSApp.renderChart('pa-chart', {
+        type: 'bar',
+        data: {
+          labels: classSummary.map((c) => 'Class ' + c.classId),
+          datasets: [{
+            label: 'Attendance %',
+            data: classSummary.map((c) => c.avgAttendance),
+            backgroundColor: classSummary.map((c) => c.avgAttendance >= 90 ? '#10b981' : (c.avgAttendance >= 75 ? '#3b82f6' : '#ef4444')),
+            borderRadius: 8
+          }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+      });
+
+      document.getElementById('pa-class-tbody').innerHTML = classSummary.map((c) => `
+        <tr>
+          <td><span class="badge badge-blue">Class ${SMSApp.escapeHtml(c.classId)}</span></td>
+          <td class="tabular-nums font-semibold">${c.totalStudents}</td>
+          <td class="w-44">
+            <div class="flex items-center gap-2">
+              <div class="progress-track flex-1"><div class="progress-fill ${c.barClass}" style="width:${c.avgAttendance}%"></div></div>
+              <span class="text-xs font-bold tabular-nums">${c.avgAttendance}%</span>
+            </div>
+          </td>
+          <td><span class="badge ${c.below75Count > 0 ? 'badge-red' : 'badge-green'}">${c.below75Count} students</span></td>
+        </tr>
+      `).join('');
+
+      document.getElementById('pa-teacher-tbody').innerHTML = data.classes.map((cls) => {
+        const t = data.teachers.find((x) => x.id === cls.classTeacherId);
+        const cs = classSummary.find((x) => x.classId === cls.id);
+        return `
+          <tr>
+            <td class="font-semibold text-slate-900">${SMSApp.escapeHtml(t ? t.name : 'Unassigned')}</td>
+            <td><span class="badge badge-blue">Class ${SMSApp.escapeHtml(cls.id)}</span></td>
+            <td>${SMSApp.escapeHtml(t ? t.subject : '-')}</td>
+            <td class="font-bold tabular-nums">${cs ? cs.avgAttendance : 0}%</td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('pa-below-tbody').innerHTML = below75.length
+        ? below75.map((item) => `
+          <tr>
+            <td class="tabular-nums font-bold">${SMSApp.escapeHtml(item.student.rollNo)}</td>
+            <td class="font-semibold text-slate-900">${SMSApp.escapeHtml(item.student.name)}</td>
+            <td><span class="badge badge-slate">${SMSApp.escapeHtml(item.student.classId)}</span></td>
+            <td class="tabular-nums">${item.stats.present} / ${item.stats.totalDays}</td>
+            <td><span class="badge badge-red tabular-nums">${item.stats.percentage}%</span></td>
+            <td class="text-xs">${SMSApp.escapeHtml(item.student.parentName)} • ${SMSApp.escapeHtml(item.student.phone)}</td>
+          </tr>
+        `).join('')
+        : '<tr><td colspan="6" class="text-center py-6 text-emerald-700 font-semibold">All students meet the 75% attendance requirement!</td></tr>';
+
+      document.getElementById('send-bulk-att-alert').addEventListener('click', () => {
+        SMSNotifications.addNotification({
+          title: 'Principal Attendance Warning (< 75%)',
+          message: below75.length + ' students are currently below 75% attendance. Parents must submit leave explanations this week.',
+          category: 'attendance',
+          targetRole: 'all'
+        });
+        SMSApp.toast('Low attendance notice broadcast to students & parents!', 'success');
+      });
+
+      document.getElementById('pa-export').addEventListener('click', () => {
+        const rows = [['Roll No', 'Name', 'Class', 'Present', 'Absent', 'Late', 'Working Days', 'Percentage']];
+        data.students.forEach((s) => {
+          const st = SMSAttendance.calculateStudentAttendance(s.id);
+          rows.push([s.rollNo, s.name, s.classId, st.present, st.absent, st.late, st.totalDays, st.percentage + '%']);
+        });
+        SMSApp.downloadCsv('school-attendance-report.csv', rows);
+      });
+    });
+  </script>
+</body>
+</html>

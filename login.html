@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Portal Login | Bright Future International School</title>
+  <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/dashboard.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body class="min-h-screen bg-slate-100 flex items-center justify-center p-4">
+  <div class="w-full max-w-5xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-slate-200 grid grid-cols-1 lg:grid-cols-12">
+    <!-- Left Brand & Demo Credentials Panel -->
+    <div class="lg:col-span-5 p-7 sm:p-9 text-white flex flex-col justify-between" style="background: linear-gradient(155deg, #081226 0%, #1e3a8a 52%, #6d28d9 100%);">
+      <div>
+        <a href="index.html" class="inline-flex items-center gap-3 mb-7">
+          <img src="assets/images/school-logo.svg" alt="BFIS Logo" class="w-12 h-12 rounded-2xl shadow-lg">
+          <div>
+            <div class="font-display font-bold text-lg leading-tight">Bright Future</div>
+            <div class="text-xs text-blue-200">International School</div>
+          </div>
+        </a>
+        <h1 class="text-2xl sm:text-3xl font-extrabold leading-tight m-0">Unified Role-Based Academic Portal</h1>
+        <p class="text-sm text-blue-100/90 mt-2.5 leading-relaxed">
+          Sign in to access smart timetables, automated attendance, examination marks, and learner progress analytics.
+        </p>
+
+        <!-- Demo Accounts Box -->
+        <div class="mt-6 rounded-2xl bg-white/10 border border-white/15 p-4 space-y-2.5">
+          <div class="text-xs font-bold uppercase tracking-wider text-blue-200">Click to Autofill Demo Account</div>
+
+          <button type="button" data-fill-role="student" class="w-full text-left p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center justify-between cursor-pointer border-0 text-white">
+            <div>
+              <div class="text-xs font-bold"><i class="fa-solid fa-user-graduate mr-1.5 text-sky-300"></i>Student Portal</div>
+              <div class="text-[11px] text-blue-100">User: <code>student</code> • Pass: <code>student123</code></div>
+            </div>
+            <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-full">Fill</span>
+          </button>
+
+          <button type="button" data-fill-role="teacher" class="w-full text-left p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center justify-between cursor-pointer border-0 text-white">
+            <div>
+              <div class="text-xs font-bold"><i class="fa-solid fa-chalkboard-user mr-1.5 text-purple-300"></i>Teacher Portal</div>
+              <div class="text-[11px] text-blue-100">User: <code>teacher</code> • Pass: <code>teacher123</code></div>
+            </div>
+            <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-full">Fill</span>
+          </button>
+
+          <button type="button" data-fill-role="principal" class="w-full text-left p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center justify-between cursor-pointer border-0 text-white">
+            <div>
+              <div class="text-xs font-bold"><i class="fa-solid fa-shield-halved mr-1.5 text-amber-300"></i>Principal / Admin</div>
+              <div class="text-[11px] text-blue-100">User: <code>principal</code> • Pass: <code>admin123</code></div>
+            </div>
+            <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-full">Fill</span>
+          </button>
+
+          <button type="button" data-fill-role="parent" class="w-full text-left p-2.5 rounded-xl bg-white/10 hover:bg-white/20 transition flex items-center justify-between cursor-pointer border-0 text-white">
+            <div>
+              <div class="text-xs font-bold"><i class="fa-solid fa-people-roof mr-1.5 text-emerald-300"></i>Parent Portal</div>
+              <div class="text-[11px] text-blue-100">User: <code>parent</code> • Pass: <code>parent123</code></div>
+            </div>
+            <span class="text-[11px] bg-white/20 px-2 py-0.5 rounded-full">Fill</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="mt-6 text-[11px] text-blue-100/80 bg-black/20 rounded-xl p-3 border border-white/10">
+        <strong>Demo Notice:</strong> Simulated frontend authentication using JavaScript &amp; LocalStorage. Not intended as secure production authentication.
+      </div>
+    </div>
+
+    <!-- Right Login Form -->
+    <div class="lg:col-span-7 p-7 sm:p-10 flex flex-col justify-center">
+      <div class="flex items-center justify-between mb-6">
+        <div>
+          <h2 class="text-2xl font-extrabold text-slate-900 m-0">Welcome Back</h2>
+          <p class="text-sm text-slate-500 mt-1 mb-0">Select your role and sign in to continue</p>
+        </div>
+        <a href="index.html" class="btn btn-outline btn-xs"><i class="fa-solid fa-arrow-left"></i> Home</a>
+      </div>
+
+      <div id="login-error" class="hidden alert-banner alert-danger mb-4">
+        <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
+        <span id="login-error-text"></span>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div class="form-group">
+          <label class="form-label">Select Role</label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="role-selector-grid">
+            <button type="button" data-role="student" class="role-pill active py-2.5 px-3 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 cursor-pointer transition">
+              <i class="fa-solid fa-user-graduate text-base"></i> Student
+            </button>
+            <button type="button" data-role="teacher" class="role-pill py-2.5 px-3 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 cursor-pointer transition">
+              <i class="fa-solid fa-chalkboard-user text-base"></i> Teacher
+            </button>
+            <button type="button" data-role="principal" class="role-pill py-2.5 px-3 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 cursor-pointer transition">
+              <i class="fa-solid fa-user-tie text-base"></i> Principal
+            </button>
+            <button type="button" data-role="parent" class="role-pill py-2.5 px-3 rounded-xl border text-xs font-bold flex flex-col items-center gap-1 cursor-pointer transition">
+              <i class="fa-solid fa-people-roof text-base"></i> Parent
+            </button>
+          </div>
+          <input type="hidden" id="login-role" value="student">
+        </div>
+
+        <div class="form-group">
+          <label for="login-username" class="form-label">Username</label>
+          <div class="relative">
+            <i class="fa-regular fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="text" id="login-username" class="form-control pl-10" placeholder="Enter username (e.g. student)" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="login-password" class="form-label">Password</label>
+          <div class="relative">
+            <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
+            <input type="password" id="login-password" class="form-control pl-10 pr-10" placeholder="Enter password" required>
+            <button type="button" id="toggle-pwd-btn" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 bg-transparent border-0 cursor-pointer">
+              <i class="fa-regular fa-eye"></i>
+            </button>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between text-xs sm:text-sm">
+          <label class="inline-flex items-center gap-2 text-slate-600 cursor-pointer">
+            <input type="checkbox" id="login-remember" checked class="rounded border-slate-300 text-blue-600">
+            <span>Remember me</span>
+          </label>
+          <button type="button" id="forgot-pwd-link" class="text-blue-600 font-semibold hover:underline bg-transparent border-0 cursor-pointer p-0">
+            Forgot password?
+          </button>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-full py-3 rounded-xl text-sm font-bold">
+          <i class="fa-solid fa-right-to-bracket"></i> Sign In to Dashboard
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Forgot Password Modal -->
+  <div id="forgot-modal" class="sms-modal-backdrop">
+    <div class="sms-modal">
+      <div class="sms-card-header">
+        <h3 class="sms-card-title"><i class="fa-solid fa-key text-blue-600"></i> Password Reset Simulation</h3>
+        <button type="button" id="close-forgot-modal" class="btn btn-outline btn-xs"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="sms-card-body space-y-4">
+        <p class="text-sm text-slate-600 m-0">Enter your school email address or username. In this static demo, you can reset or view demo passwords instantly.</p>
+        <div class="form-group">
+          <label class="form-label">School Email / Username</label>
+          <input type="text" id="forgot-email-input" class="form-control" placeholder="e.g. aarav.patel@bfis.edu">
+        </div>
+        <div id="forgot-result" class="hidden alert-banner alert-success"></div>
+        <div class="flex justify-end gap-2">
+          <button type="button" id="cancel-forgot-btn" class="btn btn-outline btn-sm">Close</button>
+          <button type="button" id="submit-forgot-btn" class="btn btn-primary btn-sm">Send Recovery Link</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .role-pill {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+      color: #475569;
+    }
+    .role-pill.active {
+      background: #eff6ff;
+      border-color: #2563eb;
+      color: #1d4ed8;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.16);
+    }
+  </style>
+
+  <script src="js/storage.js"></script>
+  <script src="js/auth.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const roleInput = document.getElementById('login-role');
+      const userInput = document.getElementById('login-username');
+      const pwdInput = document.getElementById('login-password');
+      const rememberInput = document.getElementById('login-remember');
+      const errBox = document.getElementById('login-error');
+      const errText = document.getElementById('login-error-text');
+
+      function selectRole(role, autofill = false) {
+        roleInput.value = role;
+        document.querySelectorAll('.role-pill').forEach((btn) => {
+          btn.classList.toggle('active', btn.getAttribute('data-role') === role);
+        });
+        if (autofill && SMSAuth.DEMO_ACCOUNTS[role]) {
+          userInput.value = SMSAuth.DEMO_ACCOUNTS[role].username;
+          pwdInput.value = SMSAuth.DEMO_ACCOUNTS[role].password;
+        }
+      }
+
+      const params = new URLSearchParams(window.location.search);
+      const urlRole = params.get('role');
+      const remembered = SMSAuth.getRemembered();
+      if (urlRole && SMSAuth.DEMO_ACCOUNTS[urlRole]) {
+        selectRole(urlRole, true);
+      } else if (remembered && SMSAuth.DEMO_ACCOUNTS[remembered.role]) {
+        selectRole(remembered.role, true);
+      } else {
+        selectRole('student', true);
+      }
+
+      document.querySelectorAll('.role-pill').forEach((btn) => {
+        btn.addEventListener('click', () => selectRole(btn.getAttribute('data-role'), true));
+      });
+
+      document.querySelectorAll('[data-fill-role]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectRole(btn.getAttribute('data-fill-role'), true);
+          errBox.classList.add('hidden');
+        });
+      });
+
+      document.getElementById('toggle-pwd-btn').addEventListener('click', () => {
+        const isPwd = pwdInput.type === 'password';
+        pwdInput.type = isPwd ? 'text' : 'password';
+      });
+
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const res = SMSAuth.login(userInput.value, pwdInput.value, roleInput.value, rememberInput.checked);
+        if (!res.ok) {
+          errText.textContent = res.error;
+          errBox.classList.remove('hidden');
+          return;
+        }
+        window.location.href = SMSAuth.getDashboardPath(res.session.role);
+      });
+
+      // Forgot password modal
+      const forgotModal = document.getElementById('forgot-modal');
+      const closeForgot = () => forgotModal.classList.remove('open');
+      document.getElementById('forgot-pwd-link').addEventListener('click', () => forgotModal.classList.add('open'));
+      document.getElementById('close-forgot-modal').addEventListener('click', closeForgot);
+      document.getElementById('cancel-forgot-btn').addEventListener('click', closeForgot);
+      document.getElementById('submit-forgot-btn').addEventListener('click', () => {
+        const val = document.getElementById('forgot-email-input').value.trim();
+        const resBox = document.getElementById('forgot-result');
+        if (!val) return;
+        resBox.innerHTML = '<i class="fa-solid fa-circle-check mt-0.5"></i><div>Simulated recovery instructions sent to <strong>' + val.replace(/</g, '&lt;') + '</strong>. Use demo accounts shown on the left to sign in.</div>';
+        resBox.classList.remove('hidden');
+      });
+    });
+  </script>
+</body>
+</html>

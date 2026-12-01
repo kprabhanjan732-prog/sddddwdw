@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Performance & Learner Classification | Teacher Portal</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 m-0">Smart Student Performance & Learner Classification</h2>
+            <p class="text-sm text-slate-500 m-0" id="perf-th-info">Automatic Fast / Medium / Slow Learner analysis with configurable thresholds</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <select id="perf-class" class="form-control w-auto text-xs font-semibold"></select>
+            <select id="perf-exam" class="form-control w-auto text-xs font-semibold"></select>
+            <button type="button" onclick="SMSApp.openSettingsModal()" class="btn btn-outline btn-sm"><i class="fa-solid fa-sliders"></i> Configure Thresholds</button>
+          </div>
+        </div>
+
+        <!-- 3 Colored Learner Category Cards -->
+        <section class="grid-3">
+          <div class="sms-card learner-card-fast p-5 cursor-pointer" data-filter-cat="fast">
+            <div class="flex items-center justify-between">
+              <span class="badge badge-green">Fast Learners</span>
+              <i class="fa-solid fa-rocket text-emerald-700 text-xl"></i>
+            </div>
+            <div class="text-3xl font-extrabold text-emerald-950 mt-3 tabular-nums" id="cnt-fast">0</div>
+            <div class="text-xs font-semibold text-emerald-800 mt-1" id="rng-fast">75% – 100%</div>
+          </div>
+
+          <div class="sms-card learner-card-medium p-5 cursor-pointer" data-filter-cat="medium">
+            <div class="flex items-center justify-between">
+              <span class="badge badge-blue">Medium Learners</span>
+              <i class="fa-solid fa-chart-line text-blue-700 text-xl"></i>
+            </div>
+            <div class="text-3xl font-extrabold text-blue-950 mt-3 tabular-nums" id="cnt-med">0</div>
+            <div class="text-xs font-semibold text-blue-800 mt-1" id="rng-med">40% – 74%</div>
+          </div>
+
+          <div class="sms-card learner-card-slow p-5 cursor-pointer" data-filter-cat="slow">
+            <div class="flex items-center justify-between">
+              <span class="badge badge-red">Slow Learners</span>
+              <i class="fa-solid fa-triangle-exclamation text-rose-700 text-xl"></i>
+            </div>
+            <div class="text-3xl font-extrabold text-rose-950 mt-3 tabular-nums" id="cnt-slow">0</div>
+            <div class="text-xs font-semibold text-rose-800 mt-1" id="rng-slow">Below 40%</div>
+          </div>
+        </section>
+
+        <!-- Charts -->
+        <section class="grid-2">
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-chart-pie text-purple-600"></i> Learner Distribution</h3>
+            </div>
+            <div class="sms-card-body"><div class="chart-box"><canvas id="perf-dist-chart"></canvas></div></div>
+          </div>
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-chart-column text-blue-600"></i> Subject-Wise Class Average</h3>
+            </div>
+            <div class="sms-card-body"><div class="chart-box"><canvas id="perf-subj-chart"></canvas></div></div>
+          </div>
+        </section>
+
+        <!-- Filter Tabs + Classification Table -->
+        <section class="sms-card">
+          <div class="sms-card-header">
+            <h3 class="sms-card-title"><i class="fa-solid fa-table-list text-blue-600"></i> Classified Student Performance Matrix</h3>
+            <div class="flex flex-wrap gap-1.5" id="perf-cat-tabs">
+              <button type="button" class="sms-tab-btn active" data-cat="ALL">All</button>
+              <button type="button" class="sms-tab-btn" data-cat="fast">Fast Learners</button>
+              <button type="button" class="sms-tab-btn" data-cat="medium">Medium Learners</button>
+              <button type="button" class="sms-tab-btn" data-cat="slow">Slow Learners</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table">
+              <thead>
+                <tr>
+                  <th>Roll No</th>
+                  <th>Student</th>
+                  <th>Subject Marks</th>
+                  <th>Overall %</th>
+                  <th>Category</th>
+                  <th>Improvement Suggestions</th>
+                </tr>
+              </thead>
+              <tbody id="perf-table-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Dedicated Slow Learner Monitoring Section -->
+        <section class="sms-card border-rose-200">
+          <div class="sms-card-header bg-rose-50/70">
+            <div>
+              <h3 class="sms-card-title text-rose-900"><i class="fa-solid fa-heart-pulse text-rose-600"></i> Slow Learner Monitoring & Remedial Action Center</h3>
+              <p class="text-xs text-rose-700 m-0">Identify students needing extra coaching, log mentoring plans, and send alerts</p>
+            </div>
+          </div>
+          <div class="sms-card-body grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <div class="lg:col-span-7 space-y-3" id="slow-learner-cards"></div>
+            <div class="lg:col-span-5 bg-slate-50 rounded-2xl p-4 border border-slate-200 space-y-3">
+              <h4 class="font-bold text-sm text-slate-900 m-0"><i class="fa-solid fa-notes-medical text-purple-600 mr-1.5"></i> Log Remedial Mentoring Plan</h4>
+              <form id="mentor-form" class="space-y-3">
+                <div class="form-group">
+                  <label class="form-label">Select Slow Learner</label>
+                  <select id="mentor-student" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Focus Area / Weak Subjects</label>
+                  <input type="text" id="mentor-focus" class="form-control" placeholder="e.g. Physics numericals & attendance" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Action Plan</label>
+                  <textarea id="mentor-plan" rows="3" class="form-control" placeholder="e.g. Weekly after-school doubt session + worksheet" required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary btn-sm w-full"><i class="fa-solid fa-plus"></i> Save Mentoring Note & Notify</button>
+              </form>
+              <div class="pt-3 border-t border-slate-200 space-y-2" id="mentor-notes-list"></div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'teacher', activeNav: 'performance', pageTitle: 'Learner Performance Analysis' });
+      if (!session) return;
+
+      const data = SMSStorage.getData();
+      const clsSel = document.getElementById('perf-class');
+      const exSel = document.getElementById('perf-exam');
+
+      clsSel.innerHTML = '<option value="12-A" selected>Class 12-A</option><option value="ALL">All Classes</option>' +
+        data.classes.filter((c) => c.id !== '12-A').map((c) => `<option value="${c.id}">Class ${c.id}</option>`).join('');
+
+      const completed = SMSExam.getCompletedExams();
+      exSel.innerHTML = completed.map((e) => `<option value="${e.id}" ${e.id === 'EX3' ? 'selected' : ''}>${SMSApp.escapeHtml(e.name)}</option>`).join('');
+
+      let activeCat = 'ALL';
+
+      function renderAll() {
+        const th = SMSPerformance.getThresholds();
+        document.getElementById('rng-fast').textContent = th.fast + '% – 100%';
+        document.getElementById('rng-med').textContent = th.medium + '% – ' + (th.fast - 1) + '%';
+        document.getElementById('rng-slow').textContent = 'Below ' + th.medium + '%';
+
+        const allInScope = SMSPerformance.getClassifiedStudents({ classId: clsSel.value, examId: exSel.value, category: 'ALL' });
+        const counts = SMSPerformance.getCategoryCounts(allInScope);
+        document.getElementById('cnt-fast').textContent = counts.fast;
+        document.getElementById('cnt-med').textContent = counts.medium;
+        document.getElementById('cnt-slow').textContent = counts.slow;
+
+        const filtered = activeCat === 'ALL' ? allInScope : allInScope.filter((x) => x.classification.key === activeCat);
+        document.getElementById('perf-table-tbody').innerHTML = filtered.map((item) => {
+          const subjChips = item.records.map((r) => `<span class="inline-block text-[11px] bg-slate-100 px-1.5 py-0.5 rounded mr-1 mb-1">${SMSApp.escapeHtml(r.subject.slice(0, 4))}: <strong>${r.obtainedMarks}</strong></span>`).join('');
+          return `
+            <tr>
+              <td class="tabular-nums font-bold">${SMSApp.escapeHtml(item.student.rollNo)}</td>
+              <td>
+                <div class="font-semibold text-slate-900">${SMSApp.escapeHtml(item.student.name)}</div>
+                <div class="text-xs text-slate-500">Class ${SMSApp.escapeHtml(item.student.classId)} • Att: ${item.attendancePct}%</div>
+              </td>
+              <td class="max-w-xs">${subjChips}</td>
+              <td class="font-extrabold tabular-nums text-base">${item.percentage}%</td>
+              <td><span class="badge ${item.classification.badgeClass}">${item.classification.label}</span></td>
+              <td class="text-xs text-slate-600 max-w-sm">${SMSApp.escapeHtml(item.suggestion)}</td>
+            </tr>
+          `;
+        }).join('');
+
+        // Charts
+        SMSApp.renderChart('perf-dist-chart', {
+          type: 'doughnut',
+          data: {
+            labels: ['Fast Learners', 'Medium Learners', 'Slow Learners'],
+            datasets: [{ data: [counts.fast, counts.medium, counts.slow], backgroundColor: ['#10b981', '#3b82f6', '#ef4444'] }]
+          },
+          options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        const analytics = SMSExam.getClassExamAnalytics(clsSel.value, exSel.value);
+        SMSApp.renderChart('perf-subj-chart', {
+          type: 'bar',
+          data: {
+            labels: analytics.subjectStats.map((s) => s.subject),
+            datasets: [{ label: 'Average %', data: analytics.subjectStats.map((s) => s.average), backgroundColor: '#6366f1', borderRadius: 6 }]
+          },
+          options: { responsive: true, maintainAspectRatio: false, scales: { y: { min: 0, max: 100 } } }
+        });
+
+        // Slow Learner Monitoring section
+        const slowList = SMSPerformance.getClassifiedStudents({ classId: 'ALL', examId: exSel.value, category: 'slow' });
+        const slowContainer = document.getElementById('slow-learner-cards');
+        const mentorSelect = document.getElementById('mentor-student');
+        mentorSelect.innerHTML = slowList.map((s) => `<option value="${s.student.id}">${SMSApp.escapeHtml(s.student.name)} (${s.student.classId} • ${s.percentage}%)</option>`).join('');
+
+        slowContainer.innerHTML = slowList.length
+          ? slowList.map((item) => `
+            <div class="p-4 rounded-2xl border border-rose-200 bg-rose-50/50 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span class="font-bold text-slate-900 text-sm">${SMSApp.escapeHtml(item.student.name)}</span>
+                  <span class="badge badge-slate ml-1">${SMSApp.escapeHtml(item.student.rollNo)} • ${SMSApp.escapeHtml(item.student.classId)}</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="badge badge-red">${item.percentage}% Score</span>
+                  ${item.attendancePct < 75 ? `<span class="badge badge-yellow">${item.attendancePct}% Att</span>` : ''}
+                </div>
+              </div>
+              <div class="text-xs text-slate-700"><strong>Weak Subjects:</strong> ${SMSApp.escapeHtml(item.weakSubjects.join(', ') || 'General')}</div>
+              <div class="text-xs text-rose-800">${SMSApp.escapeHtml(item.suggestion)}</div>
+            </div>
+          `).join('')
+          : '<div class="p-6 text-center text-sm text-emerald-700 bg-emerald-50 rounded-xl">All students are above the Slow Learner threshold!</div>';
+
+        renderMentorNotes();
+      }
+
+      function renderMentorNotes() {
+        const notes = SMSPerformance.getMentorNotes().slice(0, 5);
+        const fresh = SMSStorage.getData();
+        document.getElementById('mentor-notes-list').innerHTML = '<div class="text-xs font-bold text-slate-600 uppercase">Recent Remedial Notes</div>' +
+          notes.map((n) => {
+            const st = fresh.students.find((s) => s.id === n.studentId);
+            return `
+              <div class="p-2.5 rounded-xl bg-white border border-slate-200 text-xs">
+                <div class="font-bold text-slate-900">${SMSApp.escapeHtml(st ? st.name : n.studentId)} <span class="text-slate-400 font-normal">• ${n.date}</span></div>
+                <div class="text-purple-700 font-semibold">${SMSApp.escapeHtml(n.focusArea)}</div>
+                <div class="text-slate-600 mt-0.5">${SMSApp.escapeHtml(n.actionPlan)}</div>
+              </div>
+            `;
+          }).join('');
+      }
+
+      document.querySelectorAll('#perf-cat-tabs [data-cat]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeCat = btn.getAttribute('data-cat');
+          document.querySelectorAll('#perf-cat-tabs [data-cat]').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('[data-filter-cat]').forEach((card) => {
+        card.addEventListener('click', () => {
+          activeCat = card.getAttribute('data-filter-cat');
+          document.querySelectorAll('#perf-cat-tabs [data-cat]').forEach((b) => b.classList.toggle('active', b.getAttribute('data-cat') === activeCat));
+          renderAll();
+        });
+      });
+
+      document.getElementById('mentor-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const sid = document.getElementById('mentor-student').value;
+        const focus = document.getElementById('mentor-focus').value.trim();
+        const plan = document.getElementById('mentor-plan').value.trim();
+        const res = SMSPerformance.addMentorNote({ studentId: sid, teacherId: session.entityId, focusArea: focus, actionPlan: plan });
+        if (res.ok) {
+          SMSNotifications.addNotification({
+            title: 'Remedial Mentoring Plan Added',
+            message: 'Focus: ' + focus + ' — ' + plan,
+            category: 'announcement',
+            targetRole: 'student'
+          });
+          document.getElementById('mentor-form').reset();
+          SMSApp.toast('Mentoring note saved and alert dispatched!', 'success');
+          renderMentorNotes();
+        }
+      });
+
+      clsSel.addEventListener('change', renderAll);
+      exSel.addEventListener('change', renderAll);
+      renderAll();
+    });
+  </script>
+</body>
+</html>

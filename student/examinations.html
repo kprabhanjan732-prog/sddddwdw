@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Examinations & Results | Bright Future International School</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 m-0">Examinations & Academic Results</h2>
+            <p class="text-sm text-slate-500 m-0" id="exam-subtitle">Subject-wise marks, percentages, grades & report card</p>
+          </div>
+          <button type="button" onclick="window.print()" class="btn btn-primary btn-sm no-print"><i class="fa-solid fa-print"></i> Print Report Card</button>
+        </div>
+
+        <div class="sms-tabs no-print" id="exam-tabs"></div>
+
+        <!-- Report Card -->
+        <section id="report-card" class="sms-card overflow-hidden">
+          <div class="sms-card-header bg-slate-50">
+            <div>
+              <h3 class="sms-card-title" id="rc-exam-title"><i class="fa-solid fa-award text-blue-600"></i> Examination Report Card</h3>
+              <p class="text-xs text-slate-500 mt-1 mb-0" id="rc-student-meta"></p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-right">
+                <div class="text-xs text-slate-500">Overall Percentage</div>
+                <div class="text-xl font-extrabold text-blue-700 tabular-nums" id="rc-total-pct">0%</div>
+              </div>
+              <span class="badge badge-green text-sm px-3 py-1" id="rc-grade">A+</span>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table">
+              <thead>
+                <tr>
+                  <th>Subject</th>
+                  <th>Obtained Marks</th>
+                  <th>Total Marks</th>
+                  <th>Percentage</th>
+                  <th>Grade</th>
+                  <th>Class Average</th>
+                  <th>Highest / Lowest</th>
+                </tr>
+              </thead>
+              <tbody id="rc-tbody"></tbody>
+              <tfoot class="bg-slate-50 font-bold text-slate-900">
+                <tr>
+                  <td class="px-4 py-3">Grand Total</td>
+                  <td class="px-4 py-3 tabular-nums" id="rc-tot-obt">0</td>
+                  <td class="px-4 py-3 tabular-nums" id="rc-tot-max">0</td>
+                  <td class="px-4 py-3 tabular-nums" id="rc-tot-pct-foot">0%</td>
+                  <td class="px-4 py-3" id="rc-tot-grade-foot">-</td>
+                  <td colspan="2" class="px-4 py-3 text-xs text-slate-500">Bright Future International School Official Transcript</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </section>
+
+        <!-- Previous Examination History & Upcoming Schedule -->
+        <section class="grid-2">
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-clock-rotate-left text-purple-600"></i> Previous Examination Records</h3>
+            </div>
+            <div class="table-responsive">
+              <table class="sms-table">
+                <thead>
+                  <tr>
+                    <th>Examination</th>
+                    <th>Type</th>
+                    <th>Date</th>
+                    <th>Score</th>
+                    <th>Percentage</th>
+                    <th>Grade</th>
+                  </tr>
+                </thead>
+                <tbody id="prev-exams-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-regular fa-calendar-check text-blue-600"></i> Upcoming Examination Schedule</h3>
+            </div>
+            <div class="sms-card-body space-y-3" id="upcoming-schedule-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'student', activeNav: 'examinations', pageTitle: 'Examinations & Results' });
+      if (!session) return;
+
+      const data = SMSStorage.getData();
+      const student = data.students.find((s) => s.id === session.entityId) || data.students[0];
+      document.getElementById('exam-subtitle').textContent = student.name + ' • Roll No: ' + student.rollNo + ' • Class ' + student.classId;
+      document.getElementById('rc-student-meta').textContent = 'Student: ' + student.name + ' | Roll No: ' + student.rollNo + ' | Class: ' + student.classId;
+
+      const completed = SMSExam.getCompletedExams();
+      let activeExamId = completed.length ? completed[completed.length - 1].id : 'EX3';
+
+      function renderTabs() {
+        document.getElementById('exam-tabs').innerHTML = completed.map((ex) => `
+          <button type="button" class="sms-tab-btn ${ex.id === activeExamId ? 'active' : ''}" data-ex="${ex.id}">
+            ${SMSApp.escapeHtml(ex.name)}
+          </button>
+        `).join('');
+        document.querySelectorAll('#exam-tabs [data-ex]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            activeExamId = btn.getAttribute('data-ex');
+            renderTabs();
+            renderReportCard();
+          });
+        });
+      }
+
+      function renderReportCard() {
+        const sum = SMSExam.getStudentExamSummary(student.id, activeExamId);
+        document.getElementById('rc-exam-title').innerHTML = `<i class="fa-solid fa-award text-blue-600"></i> ${SMSApp.escapeHtml(sum.exam ? sum.exam.name : 'Report Card')}`;
+        document.getElementById('rc-total-pct').textContent = sum.percentage + '%';
+        const gradeEl = document.getElementById('rc-grade');
+        gradeEl.className = 'badge text-sm px-3 py-1 ' + SMSExam.gradeBadgeClass(sum.grade);
+        gradeEl.textContent = 'Grade ' + sum.grade;
+
+        document.getElementById('rc-tbody').innerHTML = sum.records.map((r) => `
+          <tr>
+            <td class="font-semibold text-slate-900">${SMSApp.escapeHtml(r.subject)}</td>
+            <td class="tabular-nums font-bold">${r.obtainedMarks}</td>
+            <td class="tabular-nums text-slate-500">${r.maxMarks}</td>
+            <td class="tabular-nums font-semibold">${r.percentage}%</td>
+            <td><span class="badge ${SMSExam.gradeBadgeClass(r.grade)}">${r.grade}</span></td>
+            <td class="tabular-nums text-slate-600">${r.classAvg}%</td>
+            <td class="tabular-nums text-xs text-slate-500">${r.highest} / ${r.lowest}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('rc-tot-obt').textContent = sum.totalObtained;
+        document.getElementById('rc-tot-max').textContent = sum.totalMax;
+        document.getElementById('rc-tot-pct-foot').textContent = sum.percentage + '%';
+        document.getElementById('rc-tot-grade-foot').innerHTML = `<span class="badge ${SMSExam.gradeBadgeClass(sum.grade)}">${sum.grade}</span>`;
+      }
+
+      const history = SMSExam.getStudentAllExamsSummary(student.id);
+      document.getElementById('prev-exams-tbody').innerHTML = history.map((h) => `
+        <tr>
+          <td class="font-semibold text-slate-900">${SMSApp.escapeHtml(h.exam.name)}</td>
+          <td><span class="badge badge-slate">${SMSApp.escapeHtml(h.exam.type)}</span></td>
+          <td class="tabular-nums text-xs">${SMSApp.escapeHtml(h.exam.date)}</td>
+          <td class="tabular-nums">${h.totalObtained}/${h.totalMax}</td>
+          <td class="font-bold tabular-nums">${h.percentage}%</td>
+          <td><span class="badge ${SMSExam.gradeBadgeClass(h.grade)}">${h.grade}</span></td>
+        </tr>
+      `).join('');
+
+      const upcoming = (data.exams || []).filter((e) => e.status === 'Upcoming');
+      document.getElementById('upcoming-schedule-list').innerHTML = upcoming.length
+        ? upcoming.map((ex) => `
+          <div class="p-3.5 rounded-xl border border-blue-100 bg-blue-50/50 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-sm text-slate-900">${SMSApp.escapeHtml(ex.name)}</div>
+              <div class="text-xs text-slate-600 mt-0.5">${SMSApp.escapeHtml(ex.type)} • Max Marks: ${ex.maxMarks} • Classes: ${SMSApp.escapeHtml((ex.classes || []).join(', '))}</div>
+            </div>
+            <span class="badge badge-blue tabular-nums">${SMSApp.escapeHtml(ex.date)}</span>
+          </div>
+        `).join('')
+        : '<div class="text-sm text-slate-500">No upcoming examinations scheduled.</div>';
+
+      renderTabs();
+      renderReportCard();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+/* ==========================================================================
+   Bright Future International School - Responsive Breakpoints
+   ========================================================================== */
+
+@media (max-width: 1200px) {
+    .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .grid-2-1 {
+        grid-template-columns: 1fr;
+    }
+
+    .grid-3 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 992px) {
+    .sms-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .sms-sidebar.open {
+        transform: translateX(0);
+    }
+
+    .sidebar-overlay.open {
+        display: block;
+    }
+
+    .sms-main {
+        margin-left: 0;
+    }
+
+    .hamburger-btn {
+        display: inline-flex;
+    }
+
+    .topbar-search {
+        width: 220px;
+    }
+
+    .grid-2 {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 768px) {
+    .sms-topbar {
+        padding: 0 1rem;
+        height: 64px;
+    }
+
+    .sms-content {
+        padding: 1rem;
+    }
+
+    .topbar-date-chip {
+        display: none;
+    }
+
+    .topbar-search {
+        width: 170px;
+    }
+
+    .topbar-profile-meta {
+        display: none;
+    }
+
+    .kpi-grid,
+    .grid-3 {
+        grid-template-columns: 1fr;
+    }
+
+    .welcome-banner {
+        padding: 1.2rem 1.25rem;
+    }
+
+    .calendar-cell {
+        min-height: 46px;
+        font-size: 0.72rem;
+    }
+
+    .chart-box {
+        height: 240px;
+    }
+}
+
+@media (max-width: 480px) {
+    .topbar-search {
+        display: none;
+    }
+
+    .sms-card-header {
+        padding: 1rem;
+    }
+
+    .sms-card-body {
+        padding: 1rem;
+    }
+
+    .att-btn-group {
+        flex-wrap: wrap;
+    }
+
+    #toast-container {
+        left: 1rem;
+        right: 1rem;
+        bottom: 1rem;
+        max-width: none;
+    }
+}

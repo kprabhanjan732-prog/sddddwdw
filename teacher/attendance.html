@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Attendance Management | Teacher Portal</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 m-0">Smart Attendance Management</h2>
+            <p class="text-sm text-slate-500 m-0">Mark Present, Absent, or Late and edit attendance records with live percentage tracking</p>
+          </div>
+          <div class="flex gap-2 no-print">
+            <button type="button" id="export-att-csv" class="btn btn-outline btn-sm"><i class="fa-solid fa-file-csv"></i> Export CSV</button>
+            <button type="button" onclick="window.print()" class="btn btn-outline btn-sm"><i class="fa-solid fa-print"></i> Print Report</button>
+          </div>
+        </div>
+
+        <!-- Session Selector Card -->
+        <section class="sms-card p-5 no-print">
+          <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 items-end">
+            <div class="form-group">
+              <label class="form-label">Class & Section</label>
+              <select id="att-class" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Subject</label>
+              <select id="att-subject" class="form-control"></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Attendance Date</label>
+              <input type="date" id="att-date" class="form-control">
+            </div>
+            <div class="flex gap-2">
+              <button type="button" id="load-att-btn" class="btn btn-navy flex-1"><i class="fa-solid fa-users"></i> Load List</button>
+              <button type="button" id="mark-all-present" class="btn btn-soft-blue" title="Mark All Present"><i class="fa-solid fa-check-double"></i></button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Attendance Marking Table -->
+        <section class="sms-card">
+          <div class="sms-card-header">
+            <div>
+              <h3 class="sms-card-title"><i class="fa-solid fa-clipboard-check text-blue-600"></i> Student Attendance Sheet</h3>
+              <p class="text-xs text-slate-500 mt-0.5 mb-0" id="att-session-info"></p>
+            </div>
+            <div class="flex items-center gap-2 no-print">
+              <span class="badge badge-slate" id="att-live-counts">Present: 0 | Absent: 0 | Late: 0</span>
+              <button type="button" id="save-att-btn" class="btn btn-primary btn-sm"><i class="fa-solid fa-floppy-disk"></i> Save Attendance</button>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table">
+              <thead>
+                <tr>
+                  <th>Roll No</th>
+                  <th>Student Name</th>
+                  <th>Mark Status (Present / Absent / Late)</th>
+                  <th>Overall Attendance %</th>
+                  <th>Eligibility</th>
+                </tr>
+              </thead>
+              <tbody id="att-mark-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Monthly Class Attendance Summary Report -->
+        <section class="sms-card">
+          <div class="sms-card-header">
+            <h3 class="sms-card-title"><i class="fa-solid fa-chart-bar text-purple-600"></i> Monthly Class Attendance Report</h3>
+            <span class="text-xs text-slate-500">Green ≥90% • Blue 75–89% • Red &lt;75%</span>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table">
+              <thead>
+                <tr>
+                  <th>Roll No</th>
+                  <th>Student</th>
+                  <th>Present Days</th>
+                  <th>Absent Days</th>
+                  <th>Late Days</th>
+                  <th>Working Days</th>
+                  <th>Attendance %</th>
+                </tr>
+              </thead>
+              <tbody id="att-report-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'teacher', activeNav: 'attendance', pageTitle: 'Attendance Management' });
+      if (!session) return;
+
+      const data = SMSStorage.getData();
+      const classSel = document.getElementById('att-class');
+      const subjSel = document.getElementById('att-subject');
+      const dateInput = document.getElementById('att-date');
+
+      classSel.innerHTML = data.classes.map((c) => `<option value="${c.id}">Class ${c.id}</option>`).join('');
+      dateInput.value = '2026-11-30';
+
+      let currentDraft = {};
+
+      function populateSubjects() {
+        const fresh = SMSStorage.getData();
+        const cls = fresh.classes.find((c) => c.id === classSel.value) || fresh.classes[0];
+        subjSel.innerHTML = (cls.subjects || ['English']).map((s) => `<option value="${SMSApp.escapeHtml(s)}">${SMSApp.escapeHtml(s)}</option>`).join('');
+      }
+
+      function updateCountsPill() {
+        const vals = Object.values(currentDraft);
+        const p = vals.filter((v) => v === 'Present').length;
+        const a = vals.filter((v) => v === 'Absent').length;
+        const l = vals.filter((v) => v === 'Late').length;
+        document.getElementById('att-live-counts').textContent = `Present: ${p} | Absent: ${a} | Late: ${l}`;
+      }
+
+      function loadSession() {
+        const clsId = classSel.value;
+        const subj = subjSel.value;
+        const dt = dateInput.value;
+        const rows = SMSAttendance.getRecordsForSession(clsId, subj, dt);
+        const anySaved = rows.some((r) => r.alreadySaved);
+
+        document.getElementById('att-session-info').textContent =
+          `Class ${clsId} • ${subj} • Date: ${dt} ${anySaved ? '(Existing record loaded for editing)' : '(New session)'}`;
+
+        currentDraft = {};
+        rows.forEach((r) => { currentDraft[r.student.id] = r.status; });
+
+        document.getElementById('att-mark-tbody').innerHTML = rows.map((r) => {
+          const st = r.student;
+          const ov = r.overallStats;
+          return `
+            <tr>
+              <td class="tabular-nums font-bold">${SMSApp.escapeHtml(st.rollNo)}</td>
+              <td class="font-semibold text-slate-900">${SMSApp.escapeHtml(st.name)}</td>
+              <td>
+                <div class="att-btn-group" data-student-id="${st.id}">
+                  <button type="button" class="att-choice-btn ${r.status === 'Present' ? 'active-present' : ''}" data-val="Present">Present</button>
+                  <button type="button" class="att-choice-btn ${r.status === 'Absent' ? 'active-absent' : ''}" data-val="Absent">Absent</button>
+                  <button type="button" class="att-choice-btn ${r.status === 'Late' ? 'active-late' : ''}" data-val="Late">Late</button>
+                </div>
+              </td>
+              <td class="w-44">
+                <div class="flex items-center gap-2">
+                  <div class="progress-track flex-1"><div class="progress-fill ${ov.barClass}" style="width:${ov.percentage}%"></div></div>
+                  <span class="text-xs font-bold tabular-nums">${ov.percentage}%</span>
+                </div>
+              </td>
+              <td><span class="badge ${ov.badge.className}">${ov.badge.label}</span></td>
+            </tr>
+          `;
+        }).join('');
+
+        document.querySelectorAll('#att-mark-tbody [data-student-id]').forEach((group) => {
+          const sid = group.getAttribute('data-student-id');
+          group.querySelectorAll('button').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const val = btn.getAttribute('data-val');
+              currentDraft[sid] = val;
+              group.querySelectorAll('button').forEach((b) => b.classList.remove('active-present', 'active-absent', 'active-late'));
+              btn.classList.add(val === 'Present' ? 'active-present' : (val === 'Absent' ? 'active-absent' : 'active-late'));
+              updateCountsPill();
+            });
+          });
+        });
+
+        updateCountsPill();
+        renderClassReport(clsId);
+      }
+
+      function renderClassReport(clsId) {
+        const fresh = SMSStorage.getData();
+        const students = fresh.students.filter((s) => s.classId === clsId);
+        document.getElementById('att-report-tbody').innerHTML = students.map((st) => {
+          const ov = SMSAttendance.calculateStudentAttendance(st.id);
+          return `
+            <tr>
+              <td class="tabular-nums font-semibold">${SMSApp.escapeHtml(st.rollNo)}</td>
+              <td class="font-semibold text-slate-900">${SMSApp.escapeHtml(st.name)}</td>
+              <td class="tabular-nums text-emerald-700 font-semibold">${ov.present}</td>
+              <td class="tabular-nums text-rose-600 font-semibold">${ov.absent}</td>
+              <td class="tabular-nums text-amber-600 font-semibold">${ov.late}</td>
+              <td class="tabular-nums">${ov.totalDays}</td>
+              <td class="w-44">
+                <div class="flex items-center gap-2">
+                  <div class="progress-track flex-1"><div class="progress-fill ${ov.barClass}" style="width:${ov.percentage}%"></div></div>
+                  <span class="text-xs font-bold tabular-nums">${ov.percentage}%</span>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      classSel.addEventListener('change', () => { populateSubjects(); loadSession(); });
+      subjSel.addEventListener('change', loadSession);
+      dateInput.addEventListener('change', loadSession);
+      document.getElementById('load-att-btn').addEventListener('click', loadSession);
+
+      document.getElementById('mark-all-present').addEventListener('click', () => {
+        Object.keys(currentDraft).forEach((k) => { currentDraft[k] = 'Present'; });
+        document.querySelectorAll('#att-mark-tbody [data-student-id]').forEach((group) => {
+          group.querySelectorAll('button').forEach((b) => {
+            b.classList.remove('active-present', 'active-absent', 'active-late');
+            if (b.getAttribute('data-val') === 'Present') b.classList.add('active-present');
+          });
+        });
+        updateCountsPill();
+        SMSApp.toast('Marked all students Present. Click Save Attendance to confirm.', 'info');
+      });
+
+      document.getElementById('save-att-btn').addEventListener('click', () => {
+        const res = SMSAttendance.saveClassAttendance({
+          date: dateInput.value,
+          classId: classSel.value,
+          subject: subjSel.value,
+          statusByStudent: currentDraft,
+          teacherId: session.entityId
+        });
+        if (res.ok) {
+          SMSApp.toast('Attendance saved for Class ' + classSel.value + ' (' + subjSel.value + ')!', 'success');
+          loadSession();
+        } else {
+          SMSApp.toast(res.error, 'error');
+        }
+      });
+
+      document.getElementById('export-att-csv').addEventListener('click', () => {
+        const fresh = SMSStorage.getData();
+        const students = fresh.students.filter((s) => s.classId === classSel.value);
+        const rows = [['Roll No', 'Name', 'Class', 'Present', 'Absent', 'Late', 'Working Days', 'Percentage']];
+        students.forEach((st) => {
+          const ov = SMSAttendance.calculateStudentAttendance(st.id);
+          rows.push([st.rollNo, st.name, st.classId, ov.present, ov.absent, ov.late, ov.totalDays, ov.percentage + '%']);
+        });
+        SMSApp.downloadCsv('attendance-' + classSel.value + '.csv', rows);
+      });
+
+      populateSubjects();
+      loadSession();
+    });
+  </script>
+</body>
+</html>

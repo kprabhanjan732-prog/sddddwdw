@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Management | Principal Portal</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 m-0">Student Management</h2>
+            <p class="text-sm text-slate-500 m-0">Add, edit, delete students, assign classes/sections & search records</p>
+          </div>
+          <button type="button" id="add-student-btn" class="btn btn-primary btn-sm"><i class="fa-solid fa-user-plus"></i> Add New Student</button>
+        </div>
+
+        <section class="sms-card p-4">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <input type="search" id="ps-search" class="form-control" placeholder="Search by student name or roll number...">
+            <select id="ps-class" class="form-control"></select>
+            <button type="button" id="ps-export" class="btn btn-outline"><i class="fa-solid fa-file-csv"></i> Export Students CSV</button>
+          </div>
+        </section>
+
+        <section class="sms-card">
+          <div class="sms-card-header">
+            <h3 class="sms-card-title"><i class="fa-solid fa-users text-blue-600"></i> All Students</h3>
+            <span class="badge badge-blue" id="ps-count">0 Students</span>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table">
+              <thead>
+                <tr>
+                  <th>Roll No</th>
+                  <th>Student Name</th>
+                  <th>Class & Section</th>
+                  <th>Parent / Phone</th>
+                  <th>Attendance</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="ps-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Add / Edit Student Modal -->
+  <div id="stu-crud-modal" class="sms-modal-backdrop">
+    <div class="sms-modal">
+      <div class="sms-card-header">
+        <h3 class="sms-card-title" id="stu-modal-title">Add Student</h3>
+        <button type="button" id="stu-modal-close" class="btn btn-outline btn-xs"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="sms-card-body">
+        <form id="stu-crud-form" class="space-y-3">
+          <input type="hidden" id="f-sid">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="form-group">
+              <label class="form-label">Full Name</label>
+              <input type="text" id="f-name" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Roll Number</label>
+              <input type="text" id="f-roll" class="form-control" placeholder="e.g. 12A07" required>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="form-group">
+              <label class="form-label">Assign Class & Section</label>
+              <select id="f-class" class="form-control" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Parent / Guardian Name</label>
+              <input type="text" id="f-parent" class="form-control" required>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="form-group">
+              <label class="form-label">Email</label>
+              <input type="email" id="f-email" class="form-control" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Phone</label>
+              <input type="text" id="f-phone" class="form-control" required>
+            </div>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" id="stu-modal-cancel" class="btn btn-outline btn-sm">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm"><i class="fa-solid fa-check"></i> Save Student</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'principal', activeNav: 'students', pageTitle: 'Student Management' });
+      if (!session) return;
+
+      const classFilter = document.getElementById('ps-class');
+      const searchInput = document.getElementById('ps-search');
+      const fClass = document.getElementById('f-class');
+      const modal = document.getElementById('stu-crud-modal');
+
+      function syncClassDropdowns() {
+        const data = SMSStorage.getData();
+        classFilter.innerHTML = '<option value="ALL">All Classes</option>' + data.classes.map((c) => `<option value="${c.id}">Class ${c.id}</option>`).join('');
+        fClass.innerHTML = data.classes.map((c) => `<option value="${c.id}">Class ${c.id}</option>`).join('');
+      }
+
+      function renderStudents() {
+        const data = SMSStorage.getData();
+        const q = searchInput.value.trim().toLowerCase();
+        const cls = classFilter.value;
+        const list = data.students.filter((s) =>
+          (cls === 'ALL' || s.classId === cls) &&
+          (!q || s.name.toLowerCase().includes(q) || s.rollNo.toLowerCase().includes(q))
+        );
+
+        document.getElementById('ps-count').textContent = list.length + ' Students';
+        document.getElementById('ps-tbody').innerHTML = list.map((s) => {
+          const att = SMSAttendance.calculateStudentAttendance(s.id);
+          return `
+            <tr>
+              <td class="tabular-nums font-bold">${SMSApp.escapeHtml(s.rollNo)}</td>
+              <td>
+                <div class="flex items-center gap-2.5">
+                  ${SMSApp.avatarHtml(s.name)}
+                  <div>
+                    <div class="font-semibold text-slate-900">${SMSApp.escapeHtml(s.name)}</div>
+                    <div class="text-xs text-slate-500">${SMSApp.escapeHtml(s.email)}</div>
+                  </div>
+                </div>
+              </td>
+              <td><span class="badge badge-blue">Class ${SMSApp.escapeHtml(s.classId)}</span></td>
+              <td>
+                <div class="text-xs font-semibold text-slate-800">${SMSApp.escapeHtml(s.parentName)}</div>
+                <div class="text-[11px] text-slate-500 tabular-nums">${SMSApp.escapeHtml(s.phone)}</div>
+              </td>
+              <td class="tabular-nums font-bold ${att.isBelowThreshold ? 'text-rose-600' : 'text-emerald-700'}">${att.percentage}%</td>
+              <td>
+                <div class="flex gap-1.5">
+                  <button type="button" class="btn btn-soft-blue btn-xs" data-edit="${s.id}"><i class="fa-solid fa-pen"></i> Edit</button>
+                  <button type="button" class="btn btn-outline btn-xs text-rose-600 border-rose-200" data-del="${s.id}"><i class="fa-solid fa-trash"></i></button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        document.querySelectorAll('[data-edit]').forEach((btn) => {
+          btn.addEventListener('click', () => openModal(btn.getAttribute('data-edit')));
+        });
+        document.querySelectorAll('[data-del]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-del');
+            const fresh = SMSStorage.getData();
+            const target = fresh.students.find((x) => x.id === id);
+            if (!target) return;
+            SMSStorage.updateData((d) => {
+              d.students = d.students.filter((x) => x.id !== id);
+              d.attendance = d.attendance.filter((a) => a.studentId !== id);
+              d.marks = d.marks.filter((m) => m.studentId !== id);
+            });
+            SMSStorage.addActivity('Removed student record: ' + target.name + ' (' + target.rollNo + ')', 'fa-user-minus', 'amber');
+            SMSApp.toast('Student deleted: ' + target.name, 'info');
+            renderStudents();
+          });
+        });
+      }
+
+      function openModal(sid = null) {
+        syncClassDropdowns();
+        const form = document.getElementById('stu-crud-form');
+        form.reset();
+        if (sid) {
+          const st = SMSStorage.getData().students.find((s) => s.id === sid);
+          if (!st) return;
+          document.getElementById('stu-modal-title').textContent = 'Edit Student Information';
+          document.getElementById('f-sid').value = st.id;
+          document.getElementById('f-name').value = st.name;
+          document.getElementById('f-roll').value = st.rollNo;
+          document.getElementById('f-class').value = st.classId;
+          document.getElementById('f-parent').value = st.parentName;
+          document.getElementById('f-email').value = st.email;
+          document.getElementById('f-phone').value = st.phone;
+        } else {
+          document.getElementById('stu-modal-title').textContent = 'Add New Student';
+          document.getElementById('f-sid').value = '';
+        }
+        modal.classList.add('open');
+      }
+
+      const closeModal = () => modal.classList.remove('open');
+      document.getElementById('add-student-btn').addEventListener('click', () => openModal(null));
+      document.getElementById('stu-modal-close').addEventListener('click', closeModal);
+      document.getElementById('stu-modal-cancel').addEventListener('click', closeModal);
+
+      document.getElementById('stu-crud-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const sid = document.getElementById('f-sid').value;
+        const classId = document.getElementById('f-class').value;
+        const [grade, section] = classId.split('-');
+        const payload = {
+          name: document.getElementById('f-name').value.trim(),
+          rollNo: document.getElementById('f-roll').value.trim(),
+          classId,
+          grade: grade || '12',
+          section: section || 'A',
+          parentName: document.getElementById('f-parent').value.trim(),
+          email: document.getElementById('f-email').value.trim(),
+          phone: document.getElementById('f-phone').value.trim()
+        };
+
+        SMSStorage.updateData((d) => {
+          if (sid) {
+            const idx = d.students.findIndex((s) => s.id === sid);
+            if (idx !== -1) d.students[idx] = { ...d.students[idx], ...payload };
+          } else {
+            d.students.push({ id: 'S-' + Date.now(), ...payload, gender: 'N/A', dob: '2010-01-01' });
+          }
+        });
+        SMSStorage.addActivity((sid ? 'Updated student: ' : 'Admitted new student: ') + payload.name + ' (' + payload.classId + ')', 'fa-user-plus', 'green');
+        closeModal();
+        SMSApp.toast(sid ? 'Student record updated!' : 'New student added!', 'success');
+        renderStudents();
+      });
+
+      document.getElementById('ps-export').addEventListener('click', () => {
+        const data = SMSStorage.getData();
+        const rows = [['Roll No', 'Name', 'Class', 'Parent', 'Email', 'Phone']];
+        data.students.forEach((s) => rows.push([s.rollNo, s.name, s.classId, s.parentName, s.email, s.phone]));
+        SMSApp.downloadCsv('bfis-students.csv', rows);
+      });
+
+      syncClassDropdowns();
+      classFilter.addEventListener('change', renderStudents);
+      searchInput.addEventListener('input', renderStudents);
+      renderStudents();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Dashboard | Bright Future International School</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <!-- Welcome & Profile Banner -->
+        <section class="welcome-banner">
+          <div class="flex items-center gap-4 z-10">
+            <div id="stu-avatar"></div>
+            <div>
+              <span class="badge bg-white/15 text-blue-100 border border-white/20 mb-1.5" id="stu-class-pill">Class 12-A</span>
+              <h2 class="text-xl sm:text-2xl font-extrabold m-0" id="stu-welcome-name">Welcome, Aarav Patel</h2>
+              <p class="text-xs sm:text-sm text-blue-100/90 mt-1 mb-0" id="stu-meta-line">Roll No: 12A01 • Parent: Rajesh Patel</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 z-10">
+            <label class="text-xs text-blue-100 font-semibold">Switch Demo Profile:</label>
+            <select id="demo-student-switch" class="form-control w-auto text-xs font-semibold bg-white text-slate-900 py-1.5 px-3 rounded-lg"></select>
+          </div>
+        </section>
+
+        <!-- Low Attendance Warning if < 75% -->
+        <div id="stu-att-warning" class="hidden alert-banner alert-danger">
+          <i class="fa-solid fa-triangle-exclamation text-lg mt-0.5"></i>
+          <div>
+            <strong>Attendance Eligibility Warning:</strong> Your overall attendance is <span id="stu-warn-pct" class="font-bold"></span>, which is below the mandatory 75% threshold. Please contact your class teacher.
+          </div>
+        </div>
+
+        <!-- KPI Stats -->
+        <section class="kpi-grid">
+          <div class="kpi-card">
+            <div>
+              <div class="text-xs font-semibold text-slate-500">Overall Attendance</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums" id="kpi-att">0%</div>
+              <div class="mt-2"><span class="badge" id="kpi-att-badge">Eligible</span></div>
+            </div>
+            <div class="kpi-icon kpi-green"><i class="fa-solid fa-calendar-check"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="text-xs font-semibold text-slate-500">Pre-Board Score</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums" id="kpi-exam">0%</div>
+              <div class="text-xs text-slate-500 mt-2" id="kpi-exam-grade">Grade A+</div>
+            </div>
+            <div class="kpi-icon kpi-blue"><i class="fa-solid fa-award"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="text-xs font-semibold text-slate-500">Upcoming Exams</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums" id="kpi-upcoming">0</div>
+              <div class="text-xs text-slate-500 mt-2" id="kpi-upcoming-next">Next: Dec 5</div>
+            </div>
+            <div class="kpi-icon kpi-purple"><i class="fa-solid fa-file-pen"></i></div>
+          </div>
+          <div class="kpi-card">
+            <div>
+              <div class="text-xs font-semibold text-slate-500">Pending Homework</div>
+              <div class="text-2xl font-extrabold text-slate-900 mt-1 tabular-nums" id="kpi-hw">0</div>
+              <div class="text-xs text-slate-500 mt-2"><a href="homework.html" class="text-blue-600 font-semibold hover:underline">View tasks →</a></div>
+            </div>
+            <div class="kpi-icon kpi-amber"><i class="fa-solid fa-book-open"></i></div>
+          </div>
+        </section>
+
+        <!-- Live Lecture + Today's Timetable -->
+        <section class="grid-2-1">
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-regular fa-clock text-blue-600"></i> Today's Smart Timetable</h3>
+              <a href="timetable.html" class="btn btn-soft-blue btn-xs">Full Weekly Schedule</a>
+            </div>
+            <div class="sms-card-body space-y-4">
+              <div id="stu-live-banner" class="live-lecture-card"></div>
+              <div class="table-responsive">
+                <table class="sms-table">
+                  <thead>
+                    <tr>
+                      <th>Time</th>
+                      <th>Subject</th>
+                      <th>Teacher</th>
+                      <th>Room</th>
+                      <th>Status</th>
+                    </tr>
+                  </thead>
+                  <tbody id="stu-today-tt"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="space-y-5">
+            <!-- Upcoming Examinations -->
+            <div class="sms-card">
+              <div class="sms-card-header">
+                <h3 class="sms-card-title"><i class="fa-solid fa-calendar-day text-purple-600"></i> Upcoming Examinations</h3>
+              </div>
+              <div class="sms-card-body space-y-3" id="stu-upcoming-exams"></div>
+            </div>
+
+            <!-- Recent Notifications -->
+            <div class="sms-card">
+              <div class="sms-card-header">
+                <h3 class="sms-card-title"><i class="fa-solid fa-bell text-amber-500"></i> Recent Notifications</h3>
+                <a href="notifications.html" class="text-xs font-semibold text-blue-600 hover:underline">View All</a>
+              </div>
+              <div class="sms-card-body space-y-2.5" id="stu-recent-notifs"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Academic Progress Chart & Recent Results -->
+        <section class="grid-2">
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-chart-line text-blue-600"></i> Academic Progress Overview</h3>
+              <a href="progress.html" class="btn btn-outline btn-xs">Detailed Analytics</a>
+            </div>
+            <div class="sms-card-body">
+              <div class="chart-box">
+                <canvas id="stu-progress-chart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-file-lines text-emerald-600"></i> Recent Examination Results</h3>
+              <a href="examinations.html" class="btn btn-outline btn-xs">Report Card</a>
+            </div>
+            <div class="table-responsive">
+              <table class="sms-table">
+                <thead>
+                  <tr>
+                    <th>Subject</th>
+                    <th>Marks</th>
+                    <th>Class Avg</th>
+                    <th>Grade</th>
+                  </tr>
+                </thead>
+                <tbody id="stu-recent-results"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'student', activeNav: 'dashboard', pageTitle: 'Student Dashboard' });
+      if (!session) return;
+
+      const data = SMSStorage.getData();
+      const switcher = document.getElementById('demo-student-switch');
+      switcher.innerHTML = data.students.map((s) =>
+        `<option value="${s.id}" ${s.id === session.entityId ? 'selected' : ''}>${SMSApp.escapeHtml(s.name)} (${s.classId})</option>`
+      ).join('');
+      switcher.addEventListener('change', () => {
+        SMSAuth.switchActiveStudent(switcher.value);
+        window.location.reload();
+      });
+
+      const student = data.students.find((s) => s.id === session.entityId) || data.students[0];
+      document.getElementById('stu-avatar').innerHTML = SMSApp.avatarHtml(student.name, 'avatar-lg');
+      document.getElementById('stu-class-pill').textContent = 'Class ' + student.classId + ' • Section ' + student.section;
+      document.getElementById('stu-welcome-name').textContent = 'Welcome back, ' + student.name;
+      document.getElementById('stu-meta-line').textContent = 'Roll No: ' + student.rollNo + ' • Email: ' + student.email + ' • Guardian: ' + student.parentName;
+
+      // Attendance KPI & Warning
+      const att = SMSAttendance.calculateStudentAttendance(student.id);
+      document.getElementById('kpi-att').textContent = att.percentage + '%';
+      const attBadge = document.getElementById('kpi-att-badge');
+      attBadge.className = 'badge ' + att.badge.className;
+      attBadge.textContent = att.badge.label;
+      if (att.isBelowThreshold) {
+        document.getElementById('stu-warn-pct').textContent = att.percentage + '%';
+        document.getElementById('stu-att-warning').classList.remove('hidden');
+      }
+
+      // Exam KPI
+      const latestExam = SMSExam.getLatestCompletedExam();
+      const examSummary = latestExam ? SMSExam.getStudentExamSummary(student.id, latestExam.id) : null;
+      if (examSummary) {
+        document.getElementById('kpi-exam').textContent = examSummary.percentage + '%';
+        document.getElementById('kpi-exam-grade').textContent = latestExam.name + ' • Grade ' + examSummary.grade;
+        document.getElementById('stu-recent-results').innerHTML = examSummary.records.map((r) => `
+          <tr>
+            <td class="font-semibold text-slate-900">${SMSApp.escapeHtml(r.subject)}</td>
+            <td class="tabular-nums font-semibold">${r.obtainedMarks}/${r.maxMarks}</td>
+            <td class="tabular-nums text-slate-500">${r.classAvg}%</td>
+            <td><span class="badge ${SMSExam.gradeBadgeClass(r.grade)}">${r.grade}</span></td>
+          </tr>
+        `).join('');
+      }
+
+      // Upcoming Exams
+      const upcoming = (data.exams || []).filter((e) => e.status === 'Upcoming');
+      document.getElementById('kpi-upcoming').textContent = upcoming.length;
+      document.getElementById('kpi-upcoming-next').textContent = upcoming.length ? 'Next: ' + upcoming[0].date : 'None scheduled';
+      document.getElementById('stu-upcoming-exams').innerHTML = upcoming.length
+        ? upcoming.map((ex) => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 flex items-center justify-between">
+            <div>
+              <div class="font-bold text-sm text-slate-900">${SMSApp.escapeHtml(ex.name)}</div>
+              <div class="text-xs text-slate-500">${SMSApp.escapeHtml(ex.type)} • Max ${ex.maxMarks} Marks</div>
+            </div>
+            <span class="badge badge-blue tabular-nums">${SMSApp.escapeHtml(ex.date)}</span>
+          </div>
+        `).join('')
+        : '<div class="text-sm text-slate-500">No upcoming examinations scheduled.</div>';
+
+      // Homework count
+      const classHw = (data.homework || []).filter((h) => h.classId === student.classId);
+      const pendingHw = classHw.filter((h) => !(h.submissions || []).includes(student.id));
+      document.getElementById('kpi-hw').textContent = pendingHw.length;
+
+      // Today's Timetable
+      const live = SMSTimetable.getLiveClassStatus(student.classId);
+      document.getElementById('stu-live-banner').innerHTML = `
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl ${live.isSunday ? 'bg-slate-200 text-slate-600' : (live.isBreak ? 'bg-amber-100 text-amber-700' : 'bg-blue-600 text-white')} flex items-center justify-center">
+            <i class="fa-solid ${live.isSunday ? 'fa-calendar-xmark' : (live.isBreak ? 'fa-mug-hot' : 'fa-chalkboard-user')}"></i>
+          </div>
+          <div>
+            <div class="font-bold text-sm text-slate-900">${SMSApp.escapeHtml(live.headline)}</div>
+            <div class="text-xs text-slate-600">${SMSApp.escapeHtml(live.subtext)}</div>
+          </div>
+        </div>
+        <span class="badge badge-purple">${SMSApp.escapeHtml(live.effectiveNow.dayName)}</span>
+      `;
+      const ttBody = document.getElementById('stu-today-tt');
+      if (live.isSunday) {
+        ttBody.innerHTML = '<tr><td colspan="5" class="text-center py-6 text-slate-500 font-semibold">No Classes Today — Sunday Holiday</td></tr>';
+      } else {
+        ttBody.innerHTML = live.slots.map((slot) => {
+          const st = live.slotStates[slot.id];
+          const badge = st === 'current'
+            ? (slot.isBreak ? '<span class="badge badge-yellow">Break Time</span>' : '<span class="badge badge-green">Current</span>')
+            : (st === 'completed' ? '<span class="badge badge-slate">Completed</span>' : '<span class="badge badge-blue">Upcoming</span>');
+          return `
+            <tr class="${st === 'current' ? (slot.isBreak ? 'timetable-row-break' : 'timetable-row-active') : (slot.isBreak ? 'timetable-row-break' : '')}">
+              <td class="tabular-nums font-semibold">${SMSApp.escapeHtml(slot.timeLabel)}</td>
+              <td>${SMSApp.escapeHtml(slot.subject)}</td>
+              <td>${SMSApp.escapeHtml(slot.teacherName)}</td>
+              <td>${SMSApp.escapeHtml(slot.room)}</td>
+              <td>${badge}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // Recent Notifications
+      const notifs = SMSNotifications.getNotificationsForRole('student').slice(0, 4);
+      document.getElementById('stu-recent-notifs').innerHTML = notifs.map((n) => {
+        const meta = SMSNotifications.categoryMeta(n.category);
+        return `
+          <div class="p-3 rounded-xl border border-slate-100 ${n.read ? 'bg-white' : 'bg-blue-50/50'} flex items-start gap-3">
+            <div class="w-8 h-8 rounded-lg flex items-center justify-center flex-shrink-0 ${meta.bg}">
+              <i class="fa-solid ${meta.icon} text-xs"></i>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="text-xs font-bold text-slate-900 truncate">${SMSApp.escapeHtml(n.title)}</div>
+              <div class="text-xs text-slate-600 mt-0.5">${SMSApp.escapeHtml(n.message)}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Academic Progress Chart
+      const allExams = SMSExam.getStudentAllExamsSummary(student.id);
+      SMSApp.renderChart('stu-progress-chart', {
+        type: 'line',
+        data: {
+          labels: allExams.map((e) => e.exam.name),
+          datasets: [{
+            label: student.name + ' (%)',
+            data: allExams.map((e) => e.percentage),
+            borderColor: '#2563eb',
+            backgroundColor: 'rgba(37, 99, 235, 0.14)',
+            tension: 0.35,
+            fill: true,
+            pointRadius: 5
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { y: { min: 0, max: 100 } }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

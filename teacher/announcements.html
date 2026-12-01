@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Homework & Announcements | Teacher Portal</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <div>
+          <h2 class="text-xl font-extrabold text-slate-900 m-0">Homework & Student Announcements</h2>
+          <p class="text-sm text-slate-500 m-0">Publish academic notices, exam alerts, and assign class homework</p>
+        </div>
+
+        <section class="grid-2">
+          <!-- Send Announcement Form -->
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-bullhorn text-blue-600"></i> Publish Announcement / Notice</h3>
+            </div>
+            <div class="sms-card-body">
+              <form id="notice-form" class="space-y-3">
+                <div class="form-group">
+                  <label class="form-label">Announcement Title</label>
+                  <input type="text" id="nt-title" class="form-control" placeholder="e.g. Practical Lab Schedule Updated" required>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select id="nt-cat" class="form-control">
+                      <option value="announcement">General Announcement</option>
+                      <option value="exam">Examination Notice</option>
+                      <option value="homework">Homework Alert</option>
+                      <option value="attendance">Attendance Alert</option>
+                    </select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Target Audience</label>
+                    <select id="nt-target" class="form-control">
+                      <option value="all">Students & Parents (All)</option>
+                      <option value="student">Students Only</option>
+                      <option value="parent">Parents Only</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Message</label>
+                  <textarea id="nt-msg" rows="3" class="form-control" placeholder="Write complete instructions for students..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-primary w-full"><i class="fa-solid fa-paper-plane"></i> Publish Notification</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Assign Homework Form -->
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-book-open text-purple-600"></i> Assign New Homework</h3>
+            </div>
+            <div class="sms-card-body">
+              <form id="hw-form" class="space-y-3">
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="form-group">
+                    <label class="form-label">Class</label>
+                    <select id="hw-class" class="form-control"></select>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Subject</label>
+                    <input type="text" id="hw-subject" class="form-control" value="English" required>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Assignment Title</label>
+                  <input type="text" id="hw-title" class="form-control" placeholder="e.g. Literary Essay & Grammar Set 2" required>
+                </div>
+                <div class="grid grid-cols-2 gap-3">
+                  <div class="form-group">
+                    <label class="form-label">Due Date</label>
+                    <input type="date" id="hw-due" class="form-control" value="2026-12-07" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Max Marks</label>
+                    <input type="number" id="hw-marks" class="form-control" value="20" min="5" max="100" required>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Instructions</label>
+                  <textarea id="hw-desc" rows="2" class="form-control" placeholder="Describe assignment expectations..." required></textarea>
+                </div>
+                <button type="submit" class="btn btn-navy w-full"><i class="fa-solid fa-plus"></i> Assign Homework & Notify Students</button>
+              </form>
+            </div>
+          </div>
+        </section>
+
+        <!-- Published Homework & Notifications -->
+        <section class="grid-2">
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-list-check text-emerald-600"></i> Active Homework & Submission Status</h3>
+            </div>
+            <div class="sms-card-body space-y-3" id="tch-hw-list"></div>
+          </div>
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title"><i class="fa-solid fa-bell text-amber-500"></i> Published Notices Log</h3>
+            </div>
+            <div class="sms-card-body space-y-3" id="tch-notices-list"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'teacher', activeNav: 'announcements', pageTitle: 'Homework & Announcements' });
+      if (!session) return;
+
+      const data = SMSStorage.getData();
+      document.getElementById('hw-class').innerHTML = data.classes.map((c) => `<option value="${c.id}">Class ${c.id}</option>`).join('');
+
+      function renderLists() {
+        const fresh = SMSStorage.getData();
+        document.getElementById('tch-hw-list').innerHTML = (fresh.homework || []).map((h) => {
+          const totalClassStudents = fresh.students.filter((s) => s.classId === h.classId).length || 6;
+          const subs = (h.submissions || []).length;
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-slate-50 flex items-start justify-between gap-3">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="badge badge-blue">Class ${SMSApp.escapeHtml(h.classId)}</span>
+                  <span class="badge badge-purple">${SMSApp.escapeHtml(h.subject)}</span>
+                </div>
+                <div class="font-bold text-sm text-slate-900 mt-1">${SMSApp.escapeHtml(h.title)}</div>
+                <div class="text-xs text-slate-500 mt-0.5">Due: ${SMSApp.escapeHtml(h.dueDate)} • ${subs}/${totalClassStudents} Submitted</div>
+              </div>
+              <span class="badge badge-green">${Math.round((subs / totalClassStudents) * 100)}%</span>
+            </div>
+          `;
+        }).join('');
+
+        const notices = SMSNotifications.getNotificationsForRole('teacher');
+        document.getElementById('tch-notices-list').innerHTML = notices.map((n) => {
+          const meta = SMSNotifications.categoryMeta(n.category);
+          return `
+            <div class="p-3.5 rounded-xl border border-slate-200 bg-white">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-xs text-slate-900">${SMSApp.escapeHtml(n.title)}</span>
+                <span class="badge ${meta.badge}">${meta.label}</span>
+              </div>
+              <p class="text-xs text-slate-600 mt-1 mb-0">${SMSApp.escapeHtml(n.message)}</p>
+            </div>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('notice-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        SMSNotifications.addNotification({
+          title: document.getElementById('nt-title').value.trim(),
+          message: document.getElementById('nt-msg').value.trim(),
+          category: document.getElementById('nt-cat').value,
+          targetRole: document.getElementById('nt-target').value
+        });
+        SMSStorage.addActivity('Published notice: ' + document.getElementById('nt-title').value.trim(), 'fa-bullhorn', 'blue');
+        e.target.reset();
+        SMSApp.toast('Announcement published to portals!', 'success');
+        renderLists();
+      });
+
+      document.getElementById('hw-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const cls = document.getElementById('hw-class').value;
+        const subj = document.getElementById('hw-subject').value.trim();
+        const title = document.getElementById('hw-title').value.trim();
+        const due = document.getElementById('hw-due').value;
+        const marks = Number(document.getElementById('hw-marks').value) || 20;
+        const desc = document.getElementById('hw-desc').value.trim();
+
+        SMSStorage.updateData((d) => {
+          d.homework.unshift({
+            id: 'HW-' + Date.now(),
+            classId: cls,
+            subject: subj,
+            teacherId: session.entityId,
+            title,
+            description: desc,
+            dueDate: due,
+            maxMarks: marks,
+            submissions: []
+          });
+        });
+
+        SMSNotifications.addNotification({
+          title: 'New Homework Assigned (' + cls + ')',
+          message: subj + ': "' + title + '" assigned. Due on ' + due + '.',
+          category: 'homework',
+          targetRole: 'student'
+        });
+
+        e.target.reset();
+        document.getElementById('hw-due').value = '2026-12-07';
+        document.getElementById('hw-marks').value = '20';
+        SMSApp.toast('Homework assigned & students notified!', 'success');
+        renderLists();
+      });
+
+      renderLists();
+    });
+  </script>
+</body>
+</html>

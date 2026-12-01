@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Timetable Builder & Conflict Guard | Principal Portal</title>
+  <link rel="icon" type="image/svg+xml" href="../assets/icons/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
+  <link rel="stylesheet" href="../css/responsive.css">
+</head>
+<body>
+  <div class="sms-layout">
+    <aside id="sms-sidebar" class="sms-sidebar"></aside>
+    <div class="sms-main">
+      <header id="sms-topbar" class="sms-topbar"></header>
+      <main class="sms-content space-y-6">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-900 m-0">Timetable Management & Conflict Guard</h2>
+            <p class="text-sm text-slate-500 m-0">Create & edit weekly schedules with automatic Teacher and Classroom overlap prevention</p>
+          </div>
+          <span class="badge badge-green text-xs px-3 py-1.5" id="conflict-status-pill"><i class="fa-solid fa-shield-check"></i> 0 Conflicts Detected</span>
+        </div>
+
+        <section class="grid-2-1">
+          <!-- Add / Edit Slot Form -->
+          <div class="sms-card">
+            <div class="sms-card-header">
+              <h3 class="sms-card-title" id="tt-form-title"><i class="fa-solid fa-calendar-plus text-blue-600"></i> Schedule Lecture Slot</h3>
+              <button type="button" id="tt-clear-edit" class="hidden btn btn-outline btn-xs">Cancel Edit</button>
+            </div>
+            <div class="sms-card-body">
+              <div id="tt-conflict-alert" class="hidden alert-banner alert-danger mb-4">
+                <i class="fa-solid fa-ban mt-0.5"></i>
+                <div id="tt-conflict-msg"></div>
+              </div>
+              <form id="tt-slot-form" class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <input type="hidden" id="tt-edit-id">
+                <div class="form-group">
+                  <label class="form-label">Class & Section</label>
+                  <select id="tt-class" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Day</label>
+                  <select id="tt-day" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Subject</label>
+                  <input type="text" id="tt-subject" class="form-control" placeholder="e.g. Physics" required>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Assign Teacher</label>
+                  <select id="tt-teacher" class="form-control"></select>
+                </div>
+                <div class="form-group">
+                  <label class="form-label">Classroom</label>
+                  <select id="tt-room" class="form-control">
+                    <option>Room 101</option>
+                    <option>Room 102</option>
+                    <option>Room 103</option>
+                    <option>Room 104</option>
+                    <option>Room 105</option>
+                    <option>Room 106</option>
+                    <option>Lab 1</option>
+                    <option>Bio Lab</option>
+                    <option>Ground</option>
+                  </select>
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                  <div class="form-group">
+                    <label class="form-label">Start Time</label>
+                    <input type="time" id="tt-start" class="form-control" value="08:00" required>
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">End Time</label>
+                    <input type="time" id="tt-end" class="form-control" value="09:00" required>
+                  </div>
+                </div>
+                <div class="sm:col-span-2 flex justify-end gap-2 pt-2">
+                  <button type="submit" class="btn btn-primary"><i class="fa-solid fa-check"></i> Validate & Save Slot</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Conflict Rules Card -->
+          <div class="sms-card p-5 bg-blue-50/50 border-blue-200 space-y-3">
+            <h3 class="text-base font-bold text-slate-900 m-0"><i class="fa-solid fa-shield-halved text-blue-600 mr-1.5"></i> Overlap Guard Rules</h3>
+            <ul class="text-xs text-slate-700 space-y-2 pl-4 list-disc">
+              <li><strong>No Teacher Overlap:</strong> Prevents assigning the same teacher to two classes at overlapping times.</li>
+              <li><strong>No Classroom Overlap:</strong> Prevents booking the same room or lab for simultaneous lectures.</li>
+              <li><strong>Break Protection:</strong> Blocks scheduling over Short Break (11:00–11:15) and Lunch Break (13:00–13:30).</li>
+              <li><strong>Try Testing It:</strong> Try assigning <em>Priya Sharma</em> or <em>Room 101</em> on Monday 08:00–09:00 to Class 12-B to see the live conflict guard block it!</li>
+            </ul>
+          </div>
+        </section>
+
+        <!-- Selected Class Weekly Editor View -->
+        <section class="sms-card">
+          <div class="sms-card-header">
+            <h3 class="sms-card-title"><i class="fa-solid fa-table-cells text-purple-600"></i> Class Timetable Viewer & Editor</h3>
+            <div class="flex gap-2">
+              <select id="view-cls-sel" class="form-control w-auto text-xs font-semibold"></select>
+              <select id="view-day-sel" class="form-control w-auto text-xs font-semibold"></select>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="sms-table">
+              <thead>
+                <tr>
+                  <th>Day</th>
+                  <th>Timing</th>
+                  <th>Subject</th>
+                  <th>Teacher</th>
+                  <th>Classroom</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tt-manage-tbody"></tbody>
+            </table>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script src="../js/storage.js"></script>
+  <script src="../js/auth.js"></script>
+  <script src="../js/notifications.js"></script>
+  <script src="../js/timetable.js"></script>
+  <script src="../js/attendance.js"></script>
+  <script src="../js/examination.js"></script>
+  <script src="../js/performance.js"></script>
+  <script src="../js/app.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const session = SMSApp.initShell({ role: 'principal', activeNav: 'timetable', pageTitle: 'Timetable Management' });
+      if (!session) return;
+
+      const data = SMSStorage.getData();
+      const ttClass = document.getElementById('tt-class');
+      const ttDay = document.getElementById('tt-day');
+      const ttTeacher = document.getElementById('tt-teacher');
+      const viewCls = document.getElementById('view-cls-sel');
+      const viewDay = document.getElementById('view-day-sel');
+
+      ttClass.innerHTML = data.classes.map((c) => `<option value="${c.id}">Class ${c.id}</option>`).join('');
+      viewCls.innerHTML = ttClass.innerHTML;
+      ttDay.innerHTML = SMSStorage.DAYS.map((d) => `<option value="${d}">${d}</option>`).join('');
+      viewDay.innerHTML = '<option value="ALL">All Working Days</option>' + ttDay.innerHTML;
+      ttTeacher.innerHTML = data.teachers.map((t) => `<option value="${t.id}">${SMSApp.escapeHtml(t.name)} (${t.subject})</option>`).join('');
+
+      function refreshConflictPill() {
+        const conflicts = SMSTimetable.validateAllConflicts();
+        const pill = document.getElementById('conflict-status-pill');
+        if (conflicts.length === 0) {
+          pill.className = 'badge badge-green text-xs px-3 py-1.5';
+          pill.innerHTML = '<i class="fa-solid fa-shield-check"></i> 0 Conflicts Across School';
+        } else {
+          pill.className = 'badge badge-red text-xs px-3 py-1.5';
+          pill.innerHTML = `<i class="fa-solid fa-triangle-exclamation"></i> ${conflicts.length} Conflicts Found`;
+        }
+      }
+
+      function renderSlots() {
+        const cid = viewCls.value;
+        const dFilter = viewDay.value;
+        const days = dFilter === 'ALL' ? SMSStorage.DAYS : [dFilter];
+        const rows = [];
+        days.forEach((day) => {
+          SMSTimetable.getClassScheduleForDay(cid, day).forEach((slot) => {
+            if (!slot.isBreak) rows.push(slot);
+          });
+        });
+
+        document.getElementById('tt-manage-tbody').innerHTML = rows.map((slot) => `
+          <tr>
+            <td class="font-semibold">${SMSApp.escapeHtml(slot.day)}</td>
+            <td class="tabular-nums font-semibold">${SMSApp.escapeHtml(slot.timeLabel)}</td>
+            <td><span class="badge badge-purple">${SMSApp.escapeHtml(slot.subject)}</span></td>
+            <td>${SMSApp.escapeHtml(slot.teacherName)}</td>
+            <td>${SMSApp.escapeHtml(slot.room)}</td>
+            <td>
+              <div class="flex gap-1.5">
+                <button type="button" class="btn btn-soft-blue btn-xs" data-edit-slot="${slot.id}"><i class="fa-solid fa-pen"></i> Edit</button>
+                <button type="button" class="btn btn-outline btn-xs text-rose-600 border-rose-200" data-del-slot="${slot.id}"><i class="fa-solid fa-trash"></i></button>
+              </div>
+            </td>
+          </tr>
+        `).join('');
+
+        document.querySelectorAll('[data-edit-slot]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.getAttribute('data-edit-slot');
+            const slot = SMSStorage.getData().timetable.find((t) => t.id === id);
+            if (!slot) return;
+            document.getElementById('tt-edit-id').value = slot.id;
+            ttClass.value = slot.classId;
+            ttDay.value = slot.day;
+            document.getElementById('tt-subject').value = slot.subject;
+            ttTeacher.value = slot.teacherId;
+            document.getElementById('tt-room').value = slot.room;
+            document.getElementById('tt-start').value = slot.startTime;
+            document.getElementById('tt-end').value = slot.endTime;
+            document.getElementById('tt-form-title').innerHTML = '<i class="fa-solid fa-pen text-purple-600"></i> Editing Lecture Slot';
+            document.getElementById('tt-clear-edit').classList.remove('hidden');
+            document.getElementById('tt-conflict-alert').classList.add('hidden');
+          });
+        });
+
+        document.querySelectorAll('[data-del-slot]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            SMSTimetable.deleteSlot(btn.getAttribute('data-del-slot'));
+            SMSApp.toast('Timetable slot deleted.', 'info');
+            refreshConflictPill();
+            renderSlots();
+          });
+        });
+      }
+
+      document.getElementById('tt-clear-edit').addEventListener('click', () => {
+        document.getElementById('tt-edit-id').value = '';
+        document.getElementById('tt-form-title').innerHTML = '<i class="fa-solid fa-calendar-plus text-blue-600"></i> Schedule Lecture Slot';
+        document.getElementById('tt-clear-edit').classList.add('hidden');
+        document.getElementById('tt-conflict-alert').classList.add('hidden');
+      });
+
+      document.getElementById('tt-slot-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const alertBox = document.getElementById('tt-conflict-alert');
+        const alertMsg = document.getElementById('tt-conflict-msg');
+
+        const res = SMSTimetable.saveSlot({
+          excludeId: document.getElementById('tt-edit-id').value || null,
+          classId: ttClass.value,
+          day: ttDay.value,
+          subject: document.getElementById('tt-subject').value.trim(),
+          teacherId: ttTeacher.value,
+          room: document.getElementById('tt-room').value,
+          startTime: document.getElementById('tt-start').value,
+          endTime: document.getElementById('tt-end').value
+        });
+
+        if (!res.ok) {
+          alertMsg.textContent = res.error;
+          alertBox.classList.remove('hidden');
+          SMSApp.toast('Schedule conflict detected!', 'error');
+          return;
+        }
+
+        alertBox.classList.add('hidden');
+        document.getElementById('tt-edit-id').value = '';
+        document.getElementById('tt-clear-edit').classList.add('hidden');
+        document.getElementById('tt-form-title').innerHTML = '<i class="fa-solid fa-calendar-plus text-blue-600"></i> Schedule Lecture Slot';
+        viewCls.value = ttClass.value;
+        SMSApp.toast('Timetable slot saved with zero conflicts!', 'success');
+        refreshConflictPill();
+        renderSlots();
+      });
+
+      viewCls.addEventListener('change', renderSlots);
+      viewDay.addEventListener('change', renderSlots);
+      refreshConflictPill();
+      renderSlots();
+    });
+  </script>
+</body>
+</html>
